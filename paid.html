@@ -374,6 +374,24 @@ main{position:relative;z-index:1}
 .create-big span.arrow{font-size:24px;transition:transform .3s}
 .create-big:hover span.arrow{transform:translateX(6px)}
 
+.pro-engine-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  margin-top:16px;padding:11px 20px;border-radius:999px;
+  color:#fde68a;text-decoration:none;
+  font-family:'Sora',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;
+  background:rgba(251,191,36,.1);
+  border:1px solid rgba(251,191,36,.38);
+  transition:transform .25s,background .25s,border-color .25s,box-shadow .25s;
+}
+.pro-engine-link:hover{
+  transform:translateY(-2px);
+  background:rgba(251,191,36,.18);
+  border-color:rgba(251,191,36,.75);
+  box-shadow:0 10px 28px -14px rgba(251,191,36,.85);
+}
+.pro-engine-link span{transition:transform .25s}
+.pro-engine-link:hover span{transform:translateX(4px)}
+
 /* ---------------- MAIN MENU (5 OPTIONS) ---------------- */
 .menu-grid{
   display:grid;
@@ -644,6 +662,8 @@ main{position:relative;z-index:1}
           <span class="arrow">→</span>
         </button>
       </div>
+
+      <a class="pro-engine-link" href="AVELIA-ENGINE.html">⚡ PRO ENGINE <span aria-hidden="true">→</span></a>
 
       <!-- 5 MAIN OPTIONS -->
       <div class="menu-grid" id="mainMenu" hidden>
