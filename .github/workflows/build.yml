@@ -1,0 +1,148 @@
+name: Build Clean APK with Icon & Media Permissions
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "App Name (default: AVELIA ENGINE)"
+        required: false
+        default: "AVELIA ENGINE"
+
+env:
+  APP_NAME: ${{ github.event.inputs.app_name || 'AVELIA ENGINE' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Cordova & Build APK
+        run: |
+          set -e
+
+          # Cordova 12 (safe for file-transfer & legacy plugins on Java 17 / Node 20)
+          npm install -g cordova@12.0.0
+
+          # Safe app name & valid Android package id
+          SAFE_NAME="$(echo "${{ env.APP_NAME }}" | tr -cd 'A-Za-z0-9 _-')"
+          SAFE_NAME="${SAFE_NAME:-AVELIA ENGINE}"
+
+          PKG_SUFFIX="$(echo "$SAFE_NAME" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
+          PKG_SUFFIX="${PKG_SUFFIX:-aveliaengine}"
+
+          # Android package segment must start with a letter
+          case "$PKG_SUFFIX" in
+            [a-z]*) ;;
+            *) PKG_SUFFIX="app${PKG_SUFFIX}" ;;
+          esac
+
+          echo "Building APP_NAME=$SAFE_NAME PKG=com.avelia.$PKG_SUFFIX"
+
+          # 1. Create Cordova project
+          cordova create app "com.avelia.$PKG_SUFFIX" "$SAFE_NAME"
+
+          # 2. Copy ALL HTML, CSS, JS and media files to www folder
+          rm -rf app/www/*
+          rsync -av --exclude='app' --exclude='.git' --exclude='.github' ./ app/www/
+
+          # 3. Custom Icon if icon.png exists
+          if [ -f "icon.png" ]; then
+            cp icon.png app/www/icon.png
+            sed -i '/<\/widget>/i \    <icon src="www/icon.png" />' app/config.xml
+          fi
+
+          # 4. Required preferences for file download & storage on Android
+          sed -i '/<\/widget>/i \    <preference name="AndroidPersistentFileLocation" value="Compatibility" />' app/config.xml
+          sed -i '/<\/widget>/i \    <preference name="android-targetSdkVersion" value="29" />' app/config.xml
+          sed -i '/<\/widget>/i \    <preference name="android-minSdkVersion" value="22" />' app/config.xml
+
+          cd app
+
+          # 5. Add Android platform
+          cordova platform add android
+
+          # 6. Required Cordova Plugins for Voice / Video / Downloads & Permissions
+          cordova plugin add cordova-plugin-media
+          cordova plugin add cordova-plugin-media-capture
+          cordova plugin add cordova-plugin-camera
+          cordova plugin add cordova-plugin-android-permissions
+          cordova plugin add cordova-plugin-file
+          cordova plugin add cordova-plugin-file-transfer
+          cordova plugin add cordova-plugin-file-opener2
+
+          # 7. Inject required permissions into AndroidManifest.xml
+          MANIFEST="platforms/android/app/src/main/AndroidManifest.xml"
+
+          python3 - "$MANIFEST" <<'PYEOF'
+          import sys, re
+
+          path = sys.argv[1]
+          with open(path, 'r', encoding='utf-8') as f:
+              xml = f.read()
+
+          permissions = [
+              'android.permission.INTERNET',
+              'android.permission.RECORD_AUDIO',
+              'android.permission.MODIFY_AUDIO_SETTINGS',
+              'android.permission.CAMERA',
+              'android.permission.RECORD_VIDEO',
+              'android.permission.READ_EXTERNAL_STORAGE',
+              'android.permission.WRITE_EXTERNAL_STORAGE',
+              'android.permission.READ_MEDIA_AUDIO',
+              'android.permission.READ_MEDIA_IMAGES',
+              'android.permission.READ_MEDIA_VIDEO',
+              'android.permission.POST_NOTIFICATIONS',
+          ]
+
+          # Remove duplicate uses-permission tags
+          for p in permissions:
+              xml = re.sub(r'<uses-permission[^>]*android:name="' + re.escape(p) + r'"[^>]*/?>', '', xml)
+
+          block = '\n'.join(f'    <uses-permission android:name="{p}" />' for p in permissions) + '\n'
+
+          if re.search(r'<manifest[^>]*>', xml):
+              xml = re.sub(r'(<manifest[^>]*>)', r'\1\n' + block, xml, count=1)
+          else:
+              print('WARNING: <manifest> not found')
+
+          # Enable legacy storage & cleartext for reliable downloads
+          if 'requestLegacyExternalStorage' not in xml:
+              xml = re.sub(
+                  r'<application([^>]*)>',
+                  r'<application\1 android:requestLegacyExternalStorage="true" android:usesCleartextTraffic="true">',
+                  xml,
+                  count=1
+              )
+
+          with open(path, 'w', encoding='utf-8') as f:
+              f.write(xml)
+
+          print('Permissions injected successfully:')
+          for p in permissions:
+              print(' -', p)
+          PYEOF
+
+          # 8. Build Debug APK
+          cordova build android --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AVELIA_ENGINE-APP-APK
+          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
