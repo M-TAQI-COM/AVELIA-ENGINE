@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   AVELIA ENGINE — INDEX
+   AVELIA ENGINE — INDEX.HTML (READY TO RUN)
    Created by MUHAMMAD TAQI
    Official Web: avelia.oneapp.dev
    ============================================================ */
@@ -24,6 +24,7 @@
   --cyan:#22d3ee;
   --pink:#f472b6;
   --gold:#fbbf24;
+  --green:#34d399;
   --txt:#e9edf7;
   --muted:#8a93ab;
   --glass:rgba(255,255,255,.045);
@@ -82,7 +83,7 @@ body{
   display:flex;align-items:center;justify-content:space-between;
   gap:14px;
   padding:13px clamp(16px,4vw,44px);
-  background:rgba(4,5,10,.62);
+  background:rgba(4,5,10,.65);
   -webkit-backdrop-filter:blur(20px);
   backdrop-filter:blur(20px);
   border-bottom:1px solid rgba(255,255,255,.06);
@@ -124,8 +125,8 @@ body{
   font-size:12px;
 }
 .chip.perm-chip.granted{
-  border-color:rgba(52,211,153,.4);
-  background:rgba(52,211,153,.12);
+  border-color:rgba(52,211,153,.45);
+  background:rgba(52,211,153,.14);
   color:#d1fae5;
 }
 
@@ -533,12 +534,11 @@ main{position:relative;z-index:1}
 .site-footer .sep{opacity:.35;margin:0 9px}
 
 /* ============================================================
-   AVELIA ENGINE — ENTRY PERMISSION POPUP
-   Voice + Downloads + Camera/Media
+   ENTRY PERMISSION POPUP (VOICE + DOWNLOAD + MEDIA)
    ============================================================ */
 .perm-popup-bg{
   position:fixed;inset:0;z-index:120;
-  background:rgba(2,8,23,.82);
+  background:rgba(2,8,23,.84);
   -webkit-backdrop-filter:blur(16px);
   backdrop-filter:blur(16px);
   display:flex;align-items:center;justify-content:center;
@@ -626,12 +626,13 @@ main{position:relative;z-index:1}
 .toast{
   position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
   padding:12px 22px;border-radius:999px;
-  font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:#04122b;
+  font-family:'Sora',sans-serif;font-size:12.8px;font-weight:700;color:#04122b;
   background:linear-gradient(135deg,#38bdf8,#34d399);
   box-shadow:0 16px 40px -12px rgba(56,189,248,.95);
   opacity:0;pointer-events:none;
   transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;
   z-index:150;
+  max-width:92vw;text-align:center;
 }
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
@@ -867,8 +868,8 @@ main{position:relative;z-index:1}
         <ul class="feats">
           <li><span class="tick">✓</span><span><b>4 Game Engines</b> — full power unlocked</span></li>
           <li><span class="tick">✓</span><span><b>Unlimited games</b> — build as many as you want</span></li>
-          <li><span class="tick">✓</span><span><b>Unlimited Bandwith</b> </span></li>
-          <li><span class="tick">✓</span><span><b>3 STUDIOS</b> — PANTHER,SHERU BHAI ,SAPWA BHAI.</span></li>
+          <li><span class="tick">✓</span><span><b>Unlimited Bandwith</b></span></li>
+          <li><span class="tick">✓</span><span><b>3 STUDIOS</b> — PANTHER, SHERU BHAI, SAPWA BHAI.</span></li>
           <li><span class="tick">✓</span><span><b>CLI </b> — FOR PUBLISHING GAME.</span></li>
           <li><span class="tick">✓</span><span><b>10+ Game Builders</b> — 14,500+ games ready to publish</span></li>
           <li><span class="tick">✓</span><span><b>3 Studio Builders</b> — build your own game builder &amp; web builder, then publish it</span></li>
@@ -900,35 +901,43 @@ main{position:relative;z-index:1}
 (function () {
   'use strict';
 
-  /* ---------- CONFIG ---------- */
+  /* ============================================================
+     CONFIG & STORAGE KEYS
+     ============================================================ */
   var NAME_KEY = 'avelia_user_name_v1';
+  var PERM_GRANTED_KEY = 'avelia_permissions_granted';
+  var VOICE_PERM_KEY   = 'avelia_voice_permission';
+  var DL_PERM_KEY      = 'avelia_download_permission';
 
-  /* ---------- HELPERS ---------- */
+  /* ============================================================
+     DOM ELEMENTS
+     ============================================================ */
   function el(id) { return document.getElementById(id); }
 
-  var viewName   = el('view-name');
-  var viewHome   = el('view-home');
-  var overlay    = el('planOverlay');
-  var nameForm   = el('nameForm');
-  var nameInput  = el('nameInput');
-  var nameHint   = el('nameHint');
-  var userChip   = el('userChip');
-  var userName   = el('userName');
-  var userAvatar = el('userAvatar');
-  var planBtn    = el('planBtn');
-  var greetName  = el('greetName');
-  var planClose  = el('planClose');
-  var heroPlanBtn= el('heroPlanBtn');
+  var viewName       = el('view-name');
+  var viewHome       = el('view-home');
+  var overlay        = el('planOverlay');
+  var nameForm       = el('nameForm');
+  var nameInput      = el('nameInput');
+  var nameHint       = el('nameHint');
+  var userChip       = el('userChip');
+  var userName       = el('userName');
+  var userAvatar     = el('userAvatar');
+  var planBtn        = el('planBtn');
+  var greetName      = el('greetName');
+  var planClose      = el('planClose');
+  var heroPlanBtn    = el('heroPlanBtn');
   var downloadKitBtn = el('downloadKitBtn');
-  var toast      = el('toast');
+  var toast          = el('toast');
 
-  /* Permission Popup Elements */
-  var permPopupBg  = el('permPopupBg');
-  var allowPermBtn = el('allowPermBtn');
-  var skipPermBtn  = el('skipPermBtn');
-  var permBtn      = el('permBtn');
+  var permPopupBg    = el('permPopupBg');
+  var allowPermBtn   = el('allowPermBtn');
+  var skipPermBtn    = el('skipPermBtn');
+  var permBtn        = el('permBtn');
 
-  /* ---------- TOAST ---------- */
+  /* ============================================================
+     TOAST
+     ============================================================ */
   var toastTimer = null;
   function showToast(msg) {
     toast.textContent = msg || 'Done!';
@@ -936,33 +945,80 @@ main{position:relative;z-index:1}
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toast.classList.remove('show');
-    }, 2200);
+    }, 2400);
   }
 
   /* ============================================================
-     GLOBAL PROJECT DOWNLOAD HELPER
+     NATIVE CORDOVA DOWNLOAD + BROWSER FALLBACK
+     Saves to Download/AVELIA_ENGINE/
      ============================================================ */
   window.AveliaDownload = function (filename, content, mime) {
-    try {
-      var blob = new Blob([content], { type: mime || 'application/octet-stream' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = filename || 'avelia-project.txt';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1800);
-      showToast('Download started: ' + (filename || 'project'));
-      return true;
-    } catch (err) {
-      showToast('Download failed — permission allow karein');
-      return false;
+    filename = filename || 'avelia-project.txt';
+    mime = mime || 'application/octet-stream';
+
+    function browserFallback() {
+      try {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1800);
+        showToast('Download started: ' + filename);
+        return true;
+      } catch (e) {
+        showToast('Download failed — permission allow karein');
+        return false;
+      }
     }
+
+    // Browser mode
+    if (!window.cordova || !window.resolveLocalFileSystemURL || !window.cordova.file) {
+      return browserFallback();
+    }
+
+    var root = cordova.file.externalRootDirectory || cordova.file.externalDataDirectory;
+    if (!root) {
+      return browserFallback();
+    }
+
+    // Cordova native APK mode
+    window.resolveLocalFileSystemURL(root, function (dirEntry) {
+      dirEntry.getDirectory('Download', { create: true }, function (dlDir) {
+        dlDir.getDirectory('AVELIA_ENGINE', { create: true }, function (appDir) {
+          appDir.getFile(filename, { create: true }, function (fileEntry) {
+            fileEntry.createWriter(function (writer) {
+              writer.onwriteend = function () {
+                var fileURL = fileEntry.toURL();
+                showToast('Saved: Download/AVELIA_ENGINE/' + filename);
+                try {
+                  if (cordova.plugins && cordova.plugins.fileOpener2) {
+                    cordova.plugins.fileOpener2.open(fileURL, mime, {
+                      error: function () {}
+                    });
+                  }
+                } catch (e) {}
+              };
+              writer.onerror = function () {
+                showToast('Write failed — storage permission check karein');
+              };
+              writer.write(new Blob([content], { type: mime }));
+            }, function () {
+              showToast('File create failed');
+            });
+          });
+        }, function () { browserFallback(); });
+      }, function () { browserFallback(); });
+    }, function () { browserFallback(); });
+
+    return true;
   };
 
   /* ============================================================
-     PERMISSIONS LOGIC (VOICE + DOWNLOAD + MEDIA)
+     PERMISSIONS FLOW (VOICE + DOWNLOAD + CAMERA/MEDIA)
      ============================================================ */
   function markPermButton(granted) {
     if (!permBtn) return;
@@ -1065,9 +1121,9 @@ main{position:relative;z-index:1}
       var downloadOk = results[2];
 
       try {
-        localStorage.setItem('avelia_permissions_granted', 'true');
-        localStorage.setItem('avelia_voice_permission', voiceOk ? 'true' : 'false');
-        localStorage.setItem('avelia_download_permission', downloadOk ? 'true' : 'false');
+        localStorage.setItem(PERM_GRANTED_KEY, 'true');
+        localStorage.setItem(VOICE_PERM_KEY, voiceOk ? 'true' : 'false');
+        localStorage.setItem(DL_PERM_KEY, downloadOk ? 'true' : 'false');
       } catch (e) {}
 
       closePermPopup();
@@ -1096,26 +1152,30 @@ main{position:relative;z-index:1}
     openPermPopup();
   });
 
-  /* Show permission popup immediately when user enters */
-  setTimeout(function () {
-    openPermPopup();
-  }, 320);
-
-  /* Check if already granted on this session */
+  /* Check if already granted */
   try {
-    if (localStorage.getItem('avelia_permissions_granted') === 'true') {
+    if (localStorage.getItem(PERM_GRANTED_KEY) === 'true') {
       markPermButton(true);
     }
   } catch (e) {}
 
-  /* ---------- VIEW SWITCHING ---------- */
+  /* Auto-open permission popup shortly after entry */
+  setTimeout(function () {
+    openPermPopup();
+  }, 350);
+
+  /* ============================================================
+     VIEW SWITCHING
+     ============================================================ */
   function showView(target) {
     [viewName, viewHome].forEach(function (v) { v.classList.remove('active'); });
     target.classList.add('active');
     window.scrollTo(0, 0);
   }
 
-  /* ---------- PLAN OVERLAY ---------- */
+  /* ============================================================
+     PLAN OVERLAY
+     ============================================================ */
   function openPlan() {
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
@@ -1128,7 +1188,9 @@ main{position:relative;z-index:1}
     document.body.style.overflow = '';
   }
 
-  /* ---------- USER ---------- */
+  /* ============================================================
+     USER PROFILE
+     ============================================================ */
   function applyUser(name) {
     userName.textContent   = name;
     userAvatar.textContent = name.charAt(0).toUpperCase();
@@ -1141,11 +1203,13 @@ main{position:relative;z-index:1}
     applyUser(name);
     showView(viewHome);
     if (autoOpenPlan) {
-      setTimeout(openPlan, 700);
+      setTimeout(openPlan, 750);
     }
   }
 
-  /* ---------- NAME FORM ---------- */
+  /* ============================================================
+     NAME FORM
+     ============================================================ */
   nameForm.addEventListener('submit', function (e) {
     e.preventDefault();
 
@@ -1165,7 +1229,9 @@ main{position:relative;z-index:1}
     enterHome(value, true);
   });
 
-  /* ---------- DOWNLOAD PROJECT KIT BUTTON ---------- */
+  /* ============================================================
+     DOWNLOAD PROJECT KIT BUTTON
+     ============================================================ */
   downloadKitBtn.addEventListener('click', function () {
     var user = 'Creator';
     try { user = localStorage.getItem(NAME_KEY) || 'Creator'; } catch (e) {}
@@ -1176,8 +1242,9 @@ main{position:relative;z-index:1}
       officialWeb: 'avelia.oneapp.dev',
       user: user,
       permissions: {
-        voice: localStorage.getItem('avelia_voice_permission') || 'unknown',
-        download: localStorage.getItem('avelia_download_permission') || 'unknown'
+        granted: localStorage.getItem(PERM_GRANTED_KEY) || 'unknown',
+        voice: localStorage.getItem(VOICE_PERM_KEY) || 'unknown',
+        download: localStorage.getItem(DL_PERM_KEY) || 'unknown'
       },
       buildWorkflow: 'build.yml (AVELIA_ENGINE)',
       exportedAt: new Date().toISOString()
@@ -1190,7 +1257,9 @@ main{position:relative;z-index:1}
     );
   });
 
-  /* ---------- EVENTS ---------- */
+  /* ============================================================
+     EVENTS
+     ============================================================ */
   planBtn.addEventListener('click', openPlan);
   heroPlanBtn.addEventListener('click', openPlan);
   planClose.addEventListener('click', closePlan);
@@ -1206,7 +1275,9 @@ main{position:relative;z-index:1}
     }
   });
 
-  /* ---------- BOOT ---------- */
+  /* ============================================================
+     BOOT
+     ============================================================ */
   var savedName = null;
   try { savedName = localStorage.getItem(NAME_KEY); } catch (err) {}
 
@@ -1214,7 +1285,12 @@ main{position:relative;z-index:1}
     enterHome(savedName.trim(), true);
   } else {
     showView(viewName);
-    setTimeout(function () { nameInput.focus(); }, 520);
+    setTimeout(function () {
+      // Only focus name input if popup is not showing
+      if (!permPopupBg.classList.contains('show')) {
+        nameInput.focus();
+      }
+    }, 700);
   }
 
   /* ============================================================
