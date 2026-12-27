@@ -11,8 +11,8 @@
 <style>
 /* ============================================================
    AVELIA ENGINE — PAID.HTML ($1 EDITION)
-   CREATED BY MUHAMMAD TAQI
-   OFFICIAL WEB: avelia.oneapp.dev
+   TOKEN STRICTLY OFFICIAL • NO SELF-GENERATION
+   CREATED BY MUHAMMAD TAQI • avelia.oneapp.dev
    ============================================================ */
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -164,15 +164,6 @@ body{
 }
 .btn-gold:hover::after{transform:translateX(130%)}
 
-.btn-primary{
-  background:linear-gradient(135deg,#8b5cf6 0%,#6366f1 45%,#22d3ee 100%);
-  box-shadow:0 12px 34px -12px rgba(139,92,246,.95), inset 0 1px 0 rgba(255,255,255,.28);
-}
-.btn-primary:hover{
-  transform:translateY(-3px);
-  box-shadow:0 22px 48px -14px rgba(139,92,246,1), inset 0 1px 0 rgba(255,255,255,.38);
-}
-
 .btn-ghost{
   background:rgba(255,255,255,.055);
   border-color:var(--stroke);
@@ -234,10 +225,6 @@ main{position:relative;z-index:1}
   background:linear-gradient(120deg,#fde68a,#fbbf24 45%,#f472b6);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.grad{
-  background:linear-gradient(120deg,#a78bfa,#22d3ee 46%,#f472b6);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
 
 .sub{font-size:14.4px;color:var(--muted);margin-bottom:26px;line-height:1.65;text-align:center}
 
@@ -295,11 +282,6 @@ main{position:relative;z-index:1}
 }
 .mini-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
 
-.token-gen-row{
-  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
-}
-.token-gen-row .btn{padding:11px 18px;font-size:13px;border-radius:11px}
-
 .contact-note{
   padding:14px 16px;
   border-radius:14px;
@@ -308,13 +290,14 @@ main{position:relative;z-index:1}
   font-size:13px;color:#d8d2fb;line-height:1.6;
 }
 .contact-note a{
-  color:#22d3ee;font-weight:600;text-decoration:underline;
+  color:#22d3ee;font-weight:700;text-decoration:underline;
 }
 
 .hint{
   margin-top:16px;font-size:12.2px;color:#6b7389;text-align:center;
 }
-.hint.warn{color:#fbbf24}
+.hint.warn{color:#fbbf24;font-weight:600}
+.hint.err{color:#fb7185;font-weight:600}
 
 .shake{animation:shake .45s ease}
 @keyframes shake{
@@ -435,7 +418,7 @@ main{position:relative;z-index:1}
 }
 .menu-card:hover .menu-arrow{transform:translateX(5px);color:#fbbf24}
 
-/* ---------------- SUB-VIEW GRIDS (ENGINES / BUILDERS / STUDIOS) ---------------- */
+/* ---------------- SUB-VIEW GRIDS ---------------- */
 .sub-header{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
   flex-wrap:wrap;margin-bottom:28px;
@@ -497,11 +480,6 @@ main{position:relative;z-index:1}
   color:#22d3ee;
   background:rgba(34,211,238,.1);
   border-color:rgba(34,211,238,.3);
-}
-.item-tag.violet{
-  color:#c4b5fd;
-  background:rgba(139,92,246,.12);
-  border-color:rgba(139,92,246,.32);
 }
 
 .item-card h3{
@@ -594,7 +572,7 @@ main{position:relative;z-index:1}
 
         <form id="nameForm" class="field-group" autocomplete="off">
           <input id="nameInput" type="text" maxlength="24" placeholder="Your name..." spellcheck="false" autocomplete="off">
-          <button type="submit" class="btn btn-gold btn-block">Save Name &amp; Generate Secret Key →</button>
+          <button type="submit" class="btn btn-gold btn-block">Save Name &amp; Get Secret Key →</button>
         </form>
 
         <p class="hint" id="nameHint">Saved once. Never asked again.</p>
@@ -603,13 +581,13 @@ main{position:relative;z-index:1}
   </section>
 
   <!-- ============================================================
-       VIEW 2 : SECRET KEY + TOKEN VERIFICATION
+       VIEW 2 : SECRET KEY + OFFICIAL TOKEN ONLY (NO GENERATOR)
        ============================================================ -->
   <section id="view-token" class="view">
     <div class="gate-wrap">
       <div class="gate-card">
         <div class="orb-badge">🔐</div>
-        <h1 class="display">Secret <span class="grad-gold">Key</span> &amp; Token</h1>
+        <h1 class="display">Secret <span class="grad-gold">Key</span> &amp; Official Token</h1>
         <p class="sub" id="welcomeBackText">Welcome, Creator. Keep your secret key private — nobody can decode it.</p>
 
         <!-- 14-char secret key -->
@@ -624,28 +602,24 @@ main{position:relative;z-index:1}
           </div>
         </div>
 
-        <!-- Token Box -->
+        <!-- Official Token Box -->
         <div class="secret-box" style="border-color:rgba(139,92,246,.32)">
-          <div class="secret-label" style="color:#c4b5fd">Write Token / Get Official Token</div>
-
-          <div class="token-gen-row">
-            <button type="button" class="btn btn-primary" id="genTokenBtn">⚡ Generate Token (12:30 Rule)</button>
-            <span id="generatedTokenPreview" style="font-family:var(--mono);font-size:13px;color:#22d3ee;letter-spacing:.08em"></span>
-          </div>
+          <div class="secret-label" style="color:#c4b5fd">Write Official Token (Purchase Required)</div>
 
           <div class="contact-note">
-            Need an official token? Contact us at
+            🔒 Tokens are <b>NOT generated automatically</b>.<br>
+            To buy / receive your official Paid Token, contact here:
             <a href="https://mustjab-king-lyra.hf.space/" target="_blank" rel="noopener">mustjab-king-lyra.hf.space ↗</a>
-            and write your token below.
+            <br>Then paste the official token below.
           </div>
 
           <form id="tokenForm" class="field-group" autocomplete="off">
-            <input id="tokenInput" type="text" maxlength="32" placeholder="Write token here..." spellcheck="false" autocomplete="off">
-            <button type="submit" class="btn btn-gold btn-block">Verify Token &amp; Enter Paid Home →</button>
+            <input id="tokenInput" type="text" maxlength="16" placeholder="Paste your official token here..." spellcheck="false" autocomplete="off">
+            <button type="submit" class="btn btn-gold btn-block">Verify Official Token &amp; Enter Paid Home →</button>
           </form>
         </div>
 
-        <p class="hint" id="tokenHint">Token encoding is hidden from plain sight.</p>
+        <p class="hint" id="tokenHint">Token verification is strictly protected.</p>
       </div>
     </div>
   </section>
@@ -777,46 +751,61 @@ main{position:relative;z-index:1}
   /* ============================================================
      STORAGE KEYS
      ============================================================ */
-  var K_NAME  = 'avelia_paid_name_v1';
-  var K_KEY   = 'avelia_paid_secret_key_v1';
-  var K_TOKEN = 'avelia_paid_token_v1';
+  var K_NAME  = 'avelia_paid_name_v2';
+  var K_KEY   = 'avelia_paid_secret_key_v2';
+  var K_TOKEN = 'avelia_paid_token_v2';
 
   /* ============================================================
-     TOKEN MAPPING (OBFUSCATED)
-     0 = M/T/Z | 1 = A/O/P | 2 = B/L/N | 3 = C/G/J | 4 = D/I/F
-     5 = #/~/` | 6 = E | 7 = &/@/* | 8 = H/'/" | 9 = K///?
+     OBFUSCATED TOKEN VALIDATION (NO GENERATOR HERE)
+     0=M/T/Z | 1=A/O/P | 2=B/L/N | 3=C/G/J | 4=D/I/F
+     5=#/~/` | 6=E | 7=&/@/* | 8=H/'/" | 9=K///?
+     Pattern: 1 + R + 2 + R + 3 + R + 0 + R
+     Hidden Checksum: (r1*3 + r2*5 + r3*7 + r4) % 10 === 0
      ============================================================ */
-  var CODE_MAP = [
-    ['\u004d','\u0054','\u005a'],          // 0 -> M, T, Z
-    ['\u0041','\u004f','\u0050'],          // 1 -> A, O, P
-    ['\u0042','\u004c','\u004e'],          // 2 -> B, L, N
-    ['\u0043','\u0047','\u004a'],          // 3 -> C, G, J
-    ['\u0044','\u0049','\u0046'],          // 4 -> D, I, F
-    ['\u0023','\u007e','\u0060'],          // 5 -> #, ~, `
-    ['\u0045'],                            // 6 -> E
-    ['\u0026','\u0040','\u002a'],          // 7 -> &, @, *
-    ['\u0048','\u0027','\u0022'],          // 8 -> H, ', "
-    ['\u004b','\u002f','\u003f']           // 9 -> K, /, ?
+  var _E = [
+    ['\u004d','\u0054','\u005a'],
+    ['\u0041','\u004f','\u0050'],
+    ['\u0042','\u004c','\u004e'],
+    ['\u0043','\u0047','\u004a'],
+    ['\u0044','\u0049','\u0046'],
+    ['\u0023','\u007e','\u0060'],
+    ['\u0045'],
+    ['\u0026','\u0040','\u002a'],
+    ['\u0048','\u0027','\u0022'],
+    ['\u004b','\u002f','\u003f']
   ];
 
-  function pickMapped(digit) {
-    var arr = CODE_MAP[digit];
-    return arr[Math.floor(Math.random() * arr.length)];
+  var _R = {};
+  for (var _d = 0; _d < _E.length; _d++) {
+    for (var _j = 0; _j < _E[_d].length; _j++) {
+      _R[_E[_d][_j]] = _d;
+    }
   }
 
-  function randomMappedChar() {
-    var d = Math.floor(Math.random() * 10);
-    return pickMapped(d);
-  }
+  function _decodeOfficialToken(rawToken) {
+    var s = String(rawToken || '').trim();
+    if (s.length !== 8) return null;
 
-  /* Pattern: 1 + RANDOM + 2 + RANDOM + 3 + RANDOM + 0 + RANDOM */
-  function generateRuleToken() {
-    return (
-      pickMapped(1) + randomMappedChar() +
-      pickMapped(2) + randomMappedChar() +
-      pickMapped(3) + randomMappedChar() +
-      pickMapped(0) + randomMappedChar()
-    );
+    var digits = [];
+    for (var i = 0; i < 8; i++) {
+      var ch = s.charAt(i);
+      if (/[a-z]/.test(ch)) ch = ch.toUpperCase();
+      if (!Object.prototype.hasOwnProperty.call(_R, ch)) return null;
+      digits.push(_R[ch]);
+    }
+
+    // Fixed slots: 1 _ 2 _ 3 _ 0 _
+    if (digits[0] !== 1 || digits[2] !== 2 || digits[4] !== 3 || digits[6] !== 0) {
+      return null;
+    }
+
+    // Hidden checksum (only owner's generator satisfies this)
+    var r1 = digits[1], r2 = digits[3], r3 = digits[5], r4 = digits[7];
+    if (((r1 * 3 + r2 * 5 + r3 * 7 + r4) % 10) !== 0) {
+      return null;
+    }
+
+    return digits;
   }
 
   /* 14-char positive/negative key like 76896548381-1 */
@@ -827,14 +816,14 @@ main{position:relative;z-index:1}
     }
     var sign = Math.random() < 0.5 ? '-' : '+';
     var last = Math.floor(Math.random() * 10);
-    return digits + sign + last; // 12 + 1 + 1 = 14 chars
+    return digits + sign + last;
   }
 
   /* ============================================================
      REGISTRY DATA (from GB/files.taqi & MB/files.taqi)
      ============================================================ */
   var REGISTRY_ITEMS = [
-    /* GAME ENGINES & BUILDERS FROM GB/files.taqi */
+    /* GAME ENGINES */
     { key: 'engine.html',  url: 'GB/engine.html',  name: 'AVELIA ENGINE',               count: 'UNLIMITED (ENGINE)',  group: 'engine' },
     { key: 'engine1.html', url: 'GB/engine1.html', name: 'TAQI MEMORY MTCH ENGINE',     count: 'UNLIMITED (ENGINE)',  group: 'engine' },
     { key: 'engine2.html', url: 'GB/engine2.html', name: 'SHERU BHAI ENGINE',          count: 'UNLIMITED (ENGINE)',  group: 'engine' },
@@ -842,6 +831,7 @@ main{position:relative;z-index:1}
     { key: 'taqim.html',   url: 'GB/taqim.html',   name: 'TAQI LEGEND MEMORY MATCH',   count: '1200',                group: 'engine' },
     { key: 'portal.html',  url: 'GB/portal.html',  name: 'GAME PORTAL',                count: 'GAME PORTAL',         group: 'engine' },
 
+    /* GAME BUILDERS */
     { key: '1210.html',    url: 'GB/1210.html',    name: 'AVELIA GAME BUILDER V14',    count: '1210',                group: 'builder' },
     { key: '2000.html',    url: 'GB/2000.html',    name: 'AVELIA GAME BUILDER V14 (MP)', count: '2000',              group: 'builder' },
     { key: '50av.html',    url: 'GB/50av.html',    name: 'AVELIA GAME BUILDER V1',     count: '50',                  group: 'builder' },
@@ -853,7 +843,7 @@ main{position:relative;z-index:1}
     { key: 'taqi2.lyra',   url: 'https://mstudios.pages.dev/v1',name: 'TAQI GAME BUILDER V3',    count: '1300',      group: 'builder' },
     { key: 'taqi3.lyra',   url: 'https://mstudios.pages.dev/v2',name: 'TAQI GAME BUILDER V4',    count: '1800',      group: 'builder' },
 
-    /* STUDIO BUILDERS FROM MB/files.taqi */
+    /* STUDIO BUILDERS */
     { key: 'sapwa.html',   url: 'MB/sapwa.html',   name: 'SAPWA BHAI STUDIO BUILDER (GAME BUILDER & WEB BUILDER)',     count: 'STUDIO BUILDER', group: 'studio' },
     { key: 'sheru.html',   url: 'MB/sheru.html',   name: 'SHERU BHAI STUDIO BUILDER (GAME BUILDER & WEB BUILDER)',     count: 'STUDIO BUILDER', group: 'studio' },
     { key: 'panther.html', url: 'MB/panther.html', name: 'PANTHER BHAI STUDIO BUILDER (GAME BUILDER & WEB BUILDER)',   count: 'STUDIO BUILDER', group: 'studio' }
@@ -882,8 +872,6 @@ main{position:relative;z-index:1}
   var welcomeBackTxt = el('welcomeBackText');
   var secretKeyText  = el('secretKeyText');
   var copyKeyBtn     = el('copyKeyBtn');
-  var genTokenBtn    = el('genTokenBtn');
-  var generatedPreview = el('generatedTokenPreview');
   var tokenForm      = el('tokenForm');
   var tokenInput     = el('tokenInput');
   var tokenHint      = el('tokenHint');
@@ -898,8 +886,6 @@ main{position:relative;z-index:1}
   var studiosGrid    = el('studiosGrid');
   var toast          = el('toast');
 
-  var currentView = 'name';
-
   /* ============================================================
      VIEW SWITCH
      ============================================================ */
@@ -908,7 +894,6 @@ main{position:relative;z-index:1}
       views[k].classList.remove('active');
     });
     views[target].classList.add('active');
-    currentView = target;
     window.scrollTo(0, 0);
   }
 
@@ -1003,8 +988,7 @@ main{position:relative;z-index:1}
     try {
       localStorage.setItem(K_NAME, value);
       localStorage.setItem(K_KEY, secretKey);
-      localStorage.setItem('avelia_plan', 'paid');
-      localStorage.setItem('avelia_paid', 'true');
+      localStorage.removeItem(K_TOKEN);
     } catch (err) {}
 
     applyProfile(value, secretKey);
@@ -1012,27 +996,30 @@ main{position:relative;z-index:1}
   });
 
   /* ============================================================
-     TOKEN GENERATION & VERIFICATION
+     OFFICIAL TOKEN VERIFICATION ONLY (NO SELF-GEN)
      ============================================================ */
-  genTokenBtn.addEventListener('click', function () {
-    var token = generateRuleToken();
-    generatedPreview.textContent = token;
-    tokenInput.value = token;
-    tokenHint.textContent = 'Token generated using secret 12:30 rule. Press Verify to continue.';
-    tokenHint.classList.remove('warn');
-    showToast('Token generated!');
-  });
-
   tokenForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var tokenVal = tokenInput.value.trim();
 
-    if (tokenVal.length < 4) {
+    if (!tokenVal) {
       tokenInput.classList.add('shake');
-      tokenHint.textContent = 'Please enter a valid token (or generate one above).';
-      tokenHint.classList.add('warn');
+      tokenHint.textContent = 'Please paste your official token purchased from mustjab-king-lyra.hf.space';
+      tokenHint.className = 'hint err';
       setTimeout(function () { tokenInput.classList.remove('shake'); }, 480);
       tokenInput.focus();
+      return;
+    }
+
+    var decoded = _decodeOfficialToken(tokenVal);
+
+    if (!decoded) {
+      tokenInput.classList.add('shake');
+      tokenHint.textContent = '❌ INVALID TOKEN! Self-generated or wrong token rejected. Buy official token from mustjab-king-lyra.hf.space';
+      tokenHint.className = 'hint err';
+      setTimeout(function () { tokenInput.classList.remove('shake'); }, 480);
+      tokenInput.focus();
+      showToast('Invalid Token!');
       return;
     }
 
@@ -1042,8 +1029,9 @@ main{position:relative;z-index:1}
       localStorage.setItem('avelia_paid', 'true');
     } catch (err) {}
 
-    tokenHint.textContent = 'Token verified! Welcome to Paid Edition.';
-    tokenHint.classList.remove('warn');
+    tokenHint.textContent = '✅ Official Token verified! Welcome to Paid Edition.';
+    tokenHint.className = 'hint';
+    showToast('Official Token Verified!');
     showView('home');
   });
 
@@ -1081,7 +1069,7 @@ main{position:relative;z-index:1}
   });
 
   /* ============================================================
-     BOOT
+     BOOT (FULL WORKING)
      ============================================================ */
   var savedName  = null;
   var savedKey   = null;
@@ -1100,9 +1088,11 @@ main{position:relative;z-index:1}
     }
     applyProfile(savedName.trim(), savedKey);
 
-    if (savedToken && savedToken.trim().length >= 4) {
+    // Only enter Home if saved token still passes strict check
+    if (savedToken && _decodeOfficialToken(savedToken)) {
       showView('home');
     } else {
+      try { localStorage.removeItem(K_TOKEN); } catch (e) {}
       showView('token');
     }
   } else {
