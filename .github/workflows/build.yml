@@ -1,4 +1,4 @@
-name: Build Clean APK with Icon & Media Permissions
+name: Build Windows EXE & Publish Release
 
 on:
   push:
@@ -6,119 +6,196 @@ on:
   workflow_dispatch:
     inputs:
       app_name:
-        description: "App Name (default: AVELIA_ENGINE)"
+        description: "App Name (default: AVELIA ENGINE)"
         required: false
-        default: "AVELIA_ENGINE"
+        default: "AVELIA ENGINE"
+      release_tag:
+        description: "Release Tag (default: avelia-engine-exe)"
+        required: false
+        default: "avelia-engine-exe"
+
+permissions:
+  contents: write
 
 env:
-  APP_NAME: ${{ github.event.inputs.app_name || 'AVELIA_ENGINE' }}
+  APP_NAME: ${{ github.event.inputs.app_name || 'AVELIA ENGINE' }}
+  RELEASE_TAG: ${{ github.event.inputs.release_tag || 'avelia-engine-exe' }}
+  CSC_IDENTITY_AUTO_DISCOVERY: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  build-exe:
+    runs-on: windows-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
-
-      - name: Setup Java JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Install Cordova & Build APK
+      - name: Setup Python (for Icon Conversion)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Prepare Electron App, Icon & Copy All Files
+        shell: bash
         run: |
           set -e
-          npm install -g cordova
+          mkdir -p electron-app/www
 
-          # Safe app name & package id
-          SAFE_NAME="$(echo "${{ env.APP_NAME }}" | tr -cd 'A-Za-z0-9 _-')"
-          SAFE_NAME="${SAFE_NAME:-AVELIA_ENGINE}"
-          PKG_SUFFIX="$(echo "$SAFE_NAME" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
-          PKG_SUFFIX="${PKG_SUFFIX:-aveliaengine}"
-
-          echo "Building APP_NAME=$SAFE_NAME PKG=com.avelia.$PKG_SUFFIX"
-
-          # 1. Create Cordova project
-          cordova create app "com.avelia.$PKG_SUFFIX" "$SAFE_NAME"
-
-          # 2. Copy ALL HTML, CSS, JS and media files to www folder
-          rm -rf app/www/*
-          rsync -av --exclude='app' --exclude='.git' --exclude='.github' ./ app/www/
-
-          # 3. Add Custom Icon to Config if icon.png exists
-          if [ -f "icon.png" ]; then
-            cp icon.png app/www/icon.png
-            sed -i '/<\/widget>/i \    <icon src="www/icon.png" />' app/config.xml
+          # Convert icon.png or icon.jpg into real multi-size Windows icon.ico
+          if [ -f "icon.ico" ]; then
+            cp icon.ico electron-app/icon.ico
+          elif [ -f "icon.png" ] || [ -f "icon.jpg" ]; then
+            python -m pip install --quiet pillow
+            python - <<'PYEOF'
+          import os
+          from PIL import Image
+          src = "icon.png" if os.path.exists("icon.png") else "icon.jpg"
+          img = Image.open(src).convert("RGBA")
+          w, h = img.size
+          s = min(w, h)
+          img = img.crop(((w - s) // 2, (h - s) // 2, (w + s) // 2, (h + s) // 2))
+          img.resize((256, 256), Image.LANCZOS).save(
+              "electron-app/icon.ico",
+              format="ICO",
+              sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
+          )
+          print("Converted", src, "-> electron-app/icon.ico")
+          PYEOF
           fi
 
-          cd app
+          node - <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
 
-          # 4. Add Android Platform
-          cordova platform add android
+          const exclude = new Set(['.git', '.github', 'electron-app', 'node_modules', 'dist']);
 
-          # 5. Add Required Cordova Plugins
-          cordova plugin add cordova-plugin-media
-          cordova plugin add cordova-plugin-media-capture
-          cordova plugin add cordova-plugin-camera
-          cordova plugin add cordova-plugin-android-permissions
-          cordova plugin add cordova-plugin-file
-          cordova plugin add cordova-plugin-file-transfer
-          cordova plugin add cordova-plugin-file-opener2
+          function copyRecursive(src, dest) {
+            fs.mkdirSync(dest, { recursive: true });
+            for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+              if (src === '.' && exclude.has(entry.name)) continue;
+              const srcPath = path.join(src, entry.name);
+              const destPath = path.join(dest, entry.name);
+              if (entry.isDirectory()) {
+                copyRecursive(srcPath, destPath);
+              } else {
+                fs.copyFileSync(srcPath, destPath);
+              }
+            }
+          }
 
-          # 6. Inject required permissions into AndroidManifest.xml
-          MANIFEST="platforms/android/app/src/main/AndroidManifest.xml"
+          copyRecursive('.', path.join('electron-app', 'www'));
 
-          python3 - "$MANIFEST" <<'PYEOF'
-          import sys, re
+          const hasIcon = fs.existsSync(path.join('electron-app', 'icon.ico'));
+          const appName = process.env.APP_NAME || 'AVELIA ENGINE';
 
-          path = sys.argv[1]
-          with open(path, 'r', encoding='utf-8') as f:
-              xml = f.read()
+          const pkg = {
+            name: 'avelia-engine',
+            version: '1.0.0',
+            description: 'AVELIA ENGINE Desktop App',
+            author: 'Muhammad Taqi',
+            license: 'MIT',
+            main: 'main.js',
+            scripts: {
+              build: 'electron-builder --win portable'
+            },
+            build: {
+              appId: 'com.avelia.engine',
+              productName: appName,
+              directories: {
+                output: 'dist'
+              },
+              files: [
+                'main.js',
+                'www/**/*',
+                ...(hasIcon ? ['icon.ico'] : [])
+              ],
+              win: {
+                target: ['portable'],
+                artifactName: 'AVELIA-ENGINE.exe',
+                ...(hasIcon ? { icon: 'icon.ico' } : {})
+              }
+            }
+          };
 
-          permissions = [
-              'android.permission.INTERNET',
-              'android.permission.RECORD_AUDIO',
-              'android.permission.MODIFY_AUDIO_SETTINGS',
-              'android.permission.CAMERA',
-              'android.permission.READ_EXTERNAL_STORAGE',
-              'android.permission.WRITE_EXTERNAL_STORAGE',
-              'android.permission.READ_MEDIA_AUDIO',
-              'android.permission.READ_MEDIA_IMAGES',
-              'android.permission.READ_MEDIA_VIDEO',
-              'android.permission.POST_NOTIFICATIONS',
-          ]
+          fs.writeFileSync(
+            path.join('electron-app', 'package.json'),
+            JSON.stringify(pkg, null, 2)
+          );
 
-          # Remove existing duplicate uses-permission tags
-          for p in permissions:
-              xml = re.sub(r'<uses-permission[^>]*android:name="' + re.escape(p) + r'"[^>]*/>', '', xml)
+          const mainJs = `
+          const { app, BrowserWindow, session, shell } = require('electron');
+          const path = require('path');
 
-          block = '\n'.join(f'    <uses-permission android:name="{p}" />' for p in permissions) + '\n'
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1280,
+              height: 800,
+              minWidth: 480,
+              minHeight: 600,
+              title: ${JSON.stringify(appName)},
+              autoHideMenuBar: true,
+              backgroundColor: '#04050a',
+              ${hasIcon ? "icon: path.join(__dirname, 'icon.ico')," : ''}
+              webPreferences: {
+                nodeIntegration: false,
+                contextIsolation: true
+              }
+            });
 
-          if re.search(r'<manifest[^>]*>', xml):
-              xml = re.sub(r'(<manifest[^>]*>)', r'\1\n' + block, xml, count=1)
-          else:
-              print('WARNING: <manifest> not found')
+            session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+              const allowed = ['media', 'audioCapture', 'videoCapture', 'notifications', 'fullscreen'];
+              callback(allowed.includes(permission));
+            });
 
-          with open(path, 'w', encoding='utf-8') as f:
-              f.write(xml)
+            win.webContents.setWindowOpenHandler(({ url }) => {
+              if (url.startsWith('http://') || url.startsWith('https://')) {
+                shell.openExternal(url);
+                return { action: 'deny' };
+              }
+              return { action: 'allow' };
+            });
 
-          print('Permissions injected successfully:')
-          for p in permissions:
-              print(' -', p)
-          PYEOF
+            win.loadFile(path.join(__dirname, 'www', 'index.html'));
+          }
 
-          # 7. Build APK
-          cordova build android --debug
+          app.whenReady().then(() => {
+            createWindow();
+            app.on('activate', () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+          app.on('window-all-closed', () => {
+            if (process.platform !== 'darwin') app.quit();
+          });
+          `;
+
+          fs.writeFileSync(path.join('electron-app', 'main.js'), mainJs.trim() + '\n');
+          console.log('Electron project ready! icon.ico:', hasIcon);
+          EOF
+
+      - name: Install Electron & Build Portable EXE
+        shell: bash
+        working-directory: electron-app
+        run: |
+          set -e
+          npm install --save-dev --no-audit --no-fund electron@31 electron-builder@24
+          npm run build
+          ls -lh dist/
+
+      - name: Upload EXE to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: AVELIA_ENGINE-APP-APK
-          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.APP_NAME }}
+          body: "Official Windows Portable `.exe` release for **${{ env.APP_NAME }}**."
+          files: electron-app/dist/AVELIA-ENGINE.exe
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
