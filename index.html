@@ -105,7 +105,7 @@ body{
 .brand-text strong{font-family:'Sora',sans-serif;font-weight:700;font-size:14.5px;letter-spacing:.15em}
 .brand-text em{font-style:normal;font-size:9.5px;letter-spacing:.36em;color:var(--muted);margin-top:3px}
 
-.header-right{display:flex;align-items:center;gap:10px}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 
 .chip{
   padding:9px 18px;border-radius:999px;cursor:pointer;
@@ -115,6 +115,19 @@ body{
   transition:.28s;
 }
 .chip:hover{background:linear-gradient(135deg,rgba(139,92,246,.38),rgba(34,211,238,.28));transform:translateY(-2px)}
+
+.chip.perm-chip{
+  border-color:rgba(34,211,238,.35);
+  background:rgba(34,211,238,.1);
+  color:#cffafe;
+  padding:8px 14px;
+  font-size:12px;
+}
+.chip.perm-chip.granted{
+  border-color:rgba(52,211,153,.4);
+  background:rgba(52,211,153,.12);
+  color:#d1fae5;
+}
 
 .user-chip{
   display:flex;align-items:center;gap:9px;
@@ -519,6 +532,109 @@ main{position:relative;z-index:1}
 .site-footer b{color:#c4b5fd;font-weight:600}
 .site-footer .sep{opacity:.35;margin:0 9px}
 
+/* ============================================================
+   AVELIA ENGINE — ENTRY PERMISSION POPUP
+   Voice + Downloads + Camera/Media
+   ============================================================ */
+.perm-popup-bg{
+  position:fixed;inset:0;z-index:120;
+  background:rgba(2,8,23,.82);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  display:flex;align-items:center;justify-content:center;
+  padding:18px;
+  opacity:0;visibility:hidden;
+  transition:opacity .35s ease,visibility .35s;
+}
+.perm-popup-bg.show{opacity:1;visibility:visible}
+
+.perm-popup{
+  width:min(470px,100%);
+  padding:30px 26px;
+  border-radius:26px;
+  text-align:center;
+  background:linear-gradient(165deg,#0d1f45,#07132c 65%,#050b1a);
+  border:1px solid rgba(56,189,248,.42);
+  box-shadow:0 36px 100px -24px rgba(0,0,0,.98), 0 0 70px -20px rgba(56,189,248,.75), inset 0 1px 0 rgba(255,255,255,.1);
+  transform:translateY(22px) scale(.96);
+  transition:transform .38s cubic-bezier(.2,.8,.2,1);
+}
+.perm-popup-bg.show .perm-popup{transform:none}
+
+.perm-ico{
+  width:64px;height:64px;margin:0 auto 15px;
+  border-radius:19px;display:grid;place-items:center;
+  font-size:29px;
+  background:linear-gradient(135deg,#2563eb,#38bdf8);
+  box-shadow:0 0 44px rgba(56,189,248,.85);
+  animation:bob 3.4s ease-in-out infinite;
+}
+.perm-popup h2{
+  font-family:'Sora',sans-serif;
+  font-size:21px;font-weight:800;letter-spacing:-.01em;
+  color:#fff;margin-bottom:8px;
+}
+.perm-popup p.perm-sub{
+  font-size:13.4px;color:#a9bfe0;line-height:1.6;margin-bottom:18px;
+}
+.perm-list{
+  display:flex;flex-direction:column;gap:9px;
+  text-align:left;margin-bottom:20px;
+}
+.perm-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 13px;border-radius:13px;
+  background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.09);
+  font-size:13px;color:#e2ecff;
+}
+.perm-item b{display:block;color:#fde68a;font-size:13px}
+.perm-item small{display:block;color:#93a8cb;font-size:11.5px;margin-top:1px}
+.perm-item .p-ico{
+  width:34px;height:34px;border-radius:10px;flex:0 0 auto;
+  display:grid;place-items:center;font-size:16px;
+  background:rgba(56,189,248,.14);
+  border:1px solid rgba(56,189,248,.28);
+}
+
+.perm-btn{
+  width:100%;
+  padding:15px 18px;border:none;border-radius:14px;
+  font-family:'Sora',sans-serif;font-weight:700;font-size:14.5px;
+  cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,#2563eb,#38bdf8);
+  box-shadow:0 14px 34px -12px rgba(56,189,248,.95), inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .22s,filter .22s;
+}
+.perm-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.perm-btn:disabled{opacity:.7;cursor:wait;transform:none}
+
+.perm-btn.ghost{
+  margin-top:9px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.14);
+  color:#dbeafe;
+  box-shadow:none;
+}
+.perm-btn.ghost:hover{background:rgba(255,255,255,.13)}
+
+.perm-note{
+  margin-top:13px;font-size:11.5px;color:#7f95b8;line-height:1.5;
+}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  padding:12px 22px;border-radius:999px;
+  font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:#04122b;
+  background:linear-gradient(135deg,#38bdf8,#34d399);
+  box-shadow:0 16px 40px -12px rgba(56,189,248,.95);
+  opacity:0;pointer-events:none;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;
+  z-index:150;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
 /* ---------------- RESPONSIVE ---------------- */
 @media (max-width:620px){
   .brand-text em{display:none}
@@ -527,6 +643,7 @@ main{position:relative;z-index:1}
   .hero-actions .btn{width:100%}
   .uname{max-width:78px}
   .plan-card{padding:30px 22px}
+  .chip.perm-chip{padding:7px 11px;font-size:11px}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -549,6 +666,48 @@ main{position:relative;z-index:1}
   <div class="grid-lines"></div>
 </div>
 
+<!-- ================= ENTRY PERMISSION POPUP ================= -->
+<div class="perm-popup-bg" id="permPopupBg" aria-hidden="true">
+  <div class="perm-popup" role="dialog" aria-modal="true" aria-labelledby="permTitle">
+    <div class="perm-ico">🔐</div>
+    <h2 id="permTitle">AVELIA ENGINE — Allow Permissions</h2>
+    <p class="perm-sub">
+      Apne projects download karne aur voice features chalane ke liye permissions allow karein.
+    </p>
+
+    <div class="perm-list">
+      <div class="perm-item">
+        <span class="p-ico">🎙️</span>
+        <div>
+          <b>Voice / Microphone</b>
+          <small>Record audio &amp; voice commands</small>
+        </div>
+      </div>
+      <div class="perm-item">
+        <span class="p-ico">📥</span>
+        <div>
+          <b>Files &amp; Downloads</b>
+          <small>Save &amp; download your game projects</small>
+        </div>
+      </div>
+      <div class="perm-item">
+        <span class="p-ico">📷</span>
+        <div>
+          <b>Camera &amp; Media</b>
+          <small>Create media projects &amp; attach assets</small>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="perm-btn" id="allowPermBtn">ALLOW ALL PERMISSIONS</button>
+    <button type="button" class="perm-btn ghost" id="skipPermBtn">Skip for Now</button>
+
+    <p class="perm-note">
+      Aap baad mein bhi header ke <b>🔐 Permissions</b> button se allow kar sakte hain.
+    </p>
+  </div>
+</div>
+
 <!-- ================= HEADER ================= -->
 <header class="site-header">
   <a class="brand" href="#">
@@ -560,6 +719,7 @@ main{position:relative;z-index:1}
   </a>
 
   <div class="header-right">
+    <button class="chip perm-chip" id="permBtn" type="button">🔐 Permissions</button>
     <button class="chip" id="planBtn" hidden>Choose Plan</button>
     <div class="user-chip" id="userChip" hidden>
       <span class="avatar" id="userAvatar">A</span>
@@ -614,6 +774,7 @@ main{position:relative;z-index:1}
 
         <div class="hero-actions">
           <button class="btn btn-primary" id="heroPlanBtn">Choose Your Plan →</button>
+          <button class="btn btn-ghost" id="downloadKitBtn" type="button">⬇️ Download Project Kit</button>
           <a class="btn btn-ghost" href="#features">Explore Features</a>
         </div>
       </div>
@@ -733,6 +894,8 @@ main{position:relative;z-index:1}
   Official Web: <b>avelia.oneapp.dev</b>
 </footer>
 
+<div class="toast" id="toast">Permissions Granted!</div>
+
 <script>
 (function () {
   'use strict';
@@ -756,6 +919,194 @@ main{position:relative;z-index:1}
   var greetName  = el('greetName');
   var planClose  = el('planClose');
   var heroPlanBtn= el('heroPlanBtn');
+  var downloadKitBtn = el('downloadKitBtn');
+  var toast      = el('toast');
+
+  /* Permission Popup Elements */
+  var permPopupBg  = el('permPopupBg');
+  var allowPermBtn = el('allowPermBtn');
+  var skipPermBtn  = el('skipPermBtn');
+  var permBtn      = el('permBtn');
+
+  /* ---------- TOAST ---------- */
+  var toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg || 'Done!';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.remove('show');
+    }, 2200);
+  }
+
+  /* ============================================================
+     GLOBAL PROJECT DOWNLOAD HELPER
+     ============================================================ */
+  window.AveliaDownload = function (filename, content, mime) {
+    try {
+      var blob = new Blob([content], { type: mime || 'application/octet-stream' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'avelia-project.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1800);
+      showToast('Download started: ' + (filename || 'project'));
+      return true;
+    } catch (err) {
+      showToast('Download failed — permission allow karein');
+      return false;
+    }
+  };
+
+  /* ============================================================
+     PERMISSIONS LOGIC (VOICE + DOWNLOAD + MEDIA)
+     ============================================================ */
+  function markPermButton(granted) {
+    if (!permBtn) return;
+    if (granted) {
+      permBtn.textContent = '✅ Permissions Active';
+      permBtn.classList.add('granted');
+    } else {
+      permBtn.textContent = '🔐 Permissions';
+      permBtn.classList.remove('granted');
+    }
+  }
+
+  function openPermPopup() {
+    permPopupBg.classList.add('show');
+    permPopupBg.setAttribute('aria-hidden', 'false');
+  }
+
+  function closePermPopup() {
+    permPopupBg.classList.remove('show');
+    permPopupBg.setAttribute('aria-hidden', 'true');
+  }
+
+  /* Cordova Android permissions */
+  function requestCordovaPermissions() {
+    return new Promise(function (resolve) {
+      if (!window.cordova || !cordova.plugins || !cordova.plugins.permissions) {
+        resolve(false);
+        return;
+      }
+
+      var perms = cordova.plugins.permissions;
+      var list = [
+        perms.RECORD_AUDIO,
+        perms.MODIFY_AUDIO_SETTINGS,
+        perms.CAMERA,
+        perms.READ_EXTERNAL_STORAGE,
+        perms.WRITE_EXTERNAL_STORAGE
+      ].filter(Boolean);
+
+      if (perms.READ_MEDIA_AUDIO) list.push(perms.READ_MEDIA_AUDIO);
+      if (perms.READ_MEDIA_IMAGES) list.push(perms.READ_MEDIA_IMAGES);
+      if (perms.READ_MEDIA_VIDEO) list.push(perms.READ_MEDIA_VIDEO);
+
+      perms.requestPermissions(list, function (status) {
+        resolve(!!(status && status.hasPermission));
+      }, function () {
+        resolve(false);
+      });
+    });
+  }
+
+  /* Browser Microphone permission */
+  function requestVoicePermission() {
+    return new Promise(function (resolve) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        resolve(false);
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(function (stream) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          resolve(true);
+        })
+        .catch(function () {
+          resolve(false);
+        });
+    });
+  }
+
+  /* Check Downloads / Blob support */
+  function verifyDownloadSupport() {
+    return new Promise(function (resolve) {
+      try {
+        var blob = new Blob(['Avelia Engine permission check'], { type: 'text/plain' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'avelia-permission-test.txt';
+        document.body.appendChild(a);
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        resolve(true);
+      } catch (e) {
+        resolve(false);
+      }
+    });
+  }
+
+  function runPermissionFlow() {
+    allowPermBtn.disabled = true;
+    allowPermBtn.textContent = 'Requesting Permissions...';
+
+    Promise.all([
+      requestCordovaPermissions(),
+      requestVoicePermission(),
+      verifyDownloadSupport()
+    ]).then(function (results) {
+      var cordovaOk  = results[0];
+      var voiceOk    = results[1];
+      var downloadOk = results[2];
+
+      try {
+        localStorage.setItem('avelia_permissions_granted', 'true');
+        localStorage.setItem('avelia_voice_permission', voiceOk ? 'true' : 'false');
+        localStorage.setItem('avelia_download_permission', downloadOk ? 'true' : 'false');
+      } catch (e) {}
+
+      closePermPopup();
+      markPermButton(true);
+
+      var parts = [];
+      parts.push(cordovaOk ? 'APK: ✅' : 'Browser Mode');
+      parts.push(voiceOk ? 'Voice: ✅' : 'Voice: ⚠️');
+      parts.push(downloadOk ? 'Download: ✅' : 'Download: ⚠️');
+
+      showToast('AVELIA ENGINE Ready — ' + parts.join(' | '));
+
+      allowPermBtn.disabled = false;
+      allowPermBtn.textContent = 'ALLOW ALL PERMISSIONS';
+    });
+  }
+
+  allowPermBtn.addEventListener('click', runPermissionFlow);
+
+  skipPermBtn.addEventListener('click', function () {
+    closePermPopup();
+    showToast('Permissions skipped — Voice/Download may not work.');
+  });
+
+  permBtn.addEventListener('click', function () {
+    openPermPopup();
+  });
+
+  /* Show permission popup immediately when user enters */
+  setTimeout(function () {
+    openPermPopup();
+  }, 320);
+
+  /* Check if already granted on this session */
+  try {
+    if (localStorage.getItem('avelia_permissions_granted') === 'true') {
+      markPermButton(true);
+    }
+  } catch (e) {}
 
   /* ---------- VIEW SWITCHING ---------- */
   function showView(target) {
@@ -814,6 +1165,31 @@ main{position:relative;z-index:1}
     enterHome(value, true);
   });
 
+  /* ---------- DOWNLOAD PROJECT KIT BUTTON ---------- */
+  downloadKitBtn.addEventListener('click', function () {
+    var user = 'Creator';
+    try { user = localStorage.getItem(NAME_KEY) || 'Creator'; } catch (e) {}
+
+    var kit = {
+      engine: 'AVELIA ENGINE',
+      creator: 'MUHAMMAD TAQI',
+      officialWeb: 'avelia.oneapp.dev',
+      user: user,
+      permissions: {
+        voice: localStorage.getItem('avelia_voice_permission') || 'unknown',
+        download: localStorage.getItem('avelia_download_permission') || 'unknown'
+      },
+      buildWorkflow: 'build.yml (AVELIA_ENGINE)',
+      exportedAt: new Date().toISOString()
+    };
+
+    window.AveliaDownload(
+      'avelia-project-kit.json',
+      JSON.stringify(kit, null, 2),
+      'application/json'
+    );
+  });
+
   /* ---------- EVENTS ---------- */
   planBtn.addEventListener('click', openPlan);
   heroPlanBtn.addEventListener('click', openPlan);
@@ -824,7 +1200,10 @@ main{position:relative;z-index:1}
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && overlay.classList.contains('open')) closePlan();
+    if (e.key === 'Escape') {
+      if (permPopupBg.classList.contains('show')) closePermPopup();
+      else if (overlay.classList.contains('open')) closePlan();
+    }
   });
 
   /* ---------- BOOT ---------- */
