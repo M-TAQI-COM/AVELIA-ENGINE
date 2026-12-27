@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       app_name:
-        description: "App Name (default: AVELIA ENGINE)"
+        description: "App Name (default: AVELIA_ENGINE)"
         required: false
-        default: "AVELIA ENGINE"
+        default: "AVELIA_ENGINE"
 
 env:
-  APP_NAME: ${{ github.event.inputs.app_name || 'AVELIA ENGINE' }}
+  APP_NAME: ${{ github.event.inputs.app_name || 'AVELIA_ENGINE' }}
 
 jobs:
   build:
@@ -35,22 +35,13 @@ jobs:
       - name: Install Cordova & Build APK
         run: |
           set -e
+          npm install -g cordova
 
-          # Cordova 12 (safe for file-transfer & legacy plugins on Java 17 / Node 20)
-          npm install -g cordova@12.0.0
-
-          # Safe app name & valid Android package id
+          # Safe app name & package id
           SAFE_NAME="$(echo "${{ env.APP_NAME }}" | tr -cd 'A-Za-z0-9 _-')"
-          SAFE_NAME="${SAFE_NAME:-AVELIA ENGINE}"
-
+          SAFE_NAME="${SAFE_NAME:-AVELIA_ENGINE}"
           PKG_SUFFIX="$(echo "$SAFE_NAME" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
           PKG_SUFFIX="${PKG_SUFFIX:-aveliaengine}"
-
-          # Android package segment must start with a letter
-          case "$PKG_SUFFIX" in
-            [a-z]*) ;;
-            *) PKG_SUFFIX="app${PKG_SUFFIX}" ;;
-          esac
 
           echo "Building APP_NAME=$SAFE_NAME PKG=com.avelia.$PKG_SUFFIX"
 
@@ -61,23 +52,18 @@ jobs:
           rm -rf app/www/*
           rsync -av --exclude='app' --exclude='.git' --exclude='.github' ./ app/www/
 
-          # 3. Custom Icon if icon.png exists
+          # 3. Add Custom Icon to Config if icon.png exists
           if [ -f "icon.png" ]; then
             cp icon.png app/www/icon.png
             sed -i '/<\/widget>/i \    <icon src="www/icon.png" />' app/config.xml
           fi
 
-          # 4. Required preferences for file download & storage on Android
-          sed -i '/<\/widget>/i \    <preference name="AndroidPersistentFileLocation" value="Compatibility" />' app/config.xml
-          sed -i '/<\/widget>/i \    <preference name="android-targetSdkVersion" value="29" />' app/config.xml
-          sed -i '/<\/widget>/i \    <preference name="android-minSdkVersion" value="22" />' app/config.xml
-
           cd app
 
-          # 5. Add Android platform
+          # 4. Add Android Platform
           cordova platform add android
 
-          # 6. Required Cordova Plugins for Voice / Video / Downloads & Permissions
+          # 5. Add Required Cordova Plugins
           cordova plugin add cordova-plugin-media
           cordova plugin add cordova-plugin-media-capture
           cordova plugin add cordova-plugin-camera
@@ -86,7 +72,7 @@ jobs:
           cordova plugin add cordova-plugin-file-transfer
           cordova plugin add cordova-plugin-file-opener2
 
-          # 7. Inject required permissions into AndroidManifest.xml
+          # 6. Inject required permissions into AndroidManifest.xml
           MANIFEST="platforms/android/app/src/main/AndroidManifest.xml"
 
           python3 - "$MANIFEST" <<'PYEOF'
@@ -101,7 +87,6 @@ jobs:
               'android.permission.RECORD_AUDIO',
               'android.permission.MODIFY_AUDIO_SETTINGS',
               'android.permission.CAMERA',
-              'android.permission.RECORD_VIDEO',
               'android.permission.READ_EXTERNAL_STORAGE',
               'android.permission.WRITE_EXTERNAL_STORAGE',
               'android.permission.READ_MEDIA_AUDIO',
@@ -110,9 +95,9 @@ jobs:
               'android.permission.POST_NOTIFICATIONS',
           ]
 
-          # Remove duplicate uses-permission tags
+          # Remove existing duplicate uses-permission tags
           for p in permissions:
-              xml = re.sub(r'<uses-permission[^>]*android:name="' + re.escape(p) + r'"[^>]*/?>', '', xml)
+              xml = re.sub(r'<uses-permission[^>]*android:name="' + re.escape(p) + r'"[^>]*/>', '', xml)
 
           block = '\n'.join(f'    <uses-permission android:name="{p}" />' for p in permissions) + '\n'
 
@@ -120,15 +105,6 @@ jobs:
               xml = re.sub(r'(<manifest[^>]*>)', r'\1\n' + block, xml, count=1)
           else:
               print('WARNING: <manifest> not found')
-
-          # Enable legacy storage & cleartext for reliable downloads
-          if 'requestLegacyExternalStorage' not in xml:
-              xml = re.sub(
-                  r'<application([^>]*)>',
-                  r'<application\1 android:requestLegacyExternalStorage="true" android:usesCleartextTraffic="true">',
-                  xml,
-                  count=1
-              )
 
           with open(path, 'w', encoding='utf-8') as f:
               f.write(xml)
@@ -138,7 +114,7 @@ jobs:
               print(' -', p)
           PYEOF
 
-          # 8. Build Debug APK
+          # 7. Build APK
           cordova build android --debug
 
       - name: Upload APK
