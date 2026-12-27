@@ -360,6 +360,28 @@ main{position:relative;z-index:1}
 }
 .create-card:hover .create-arrow{transform:translateX(6px)}
 
+.pro-engine-link{
+  width:max-content;
+  max-width:100%;
+  margin:14px auto 0;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:11px 20px;
+  border-radius:999px;
+  color:#c4b5fd;
+  text-decoration:none;
+  font-family:'Sora',sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em;
+  background:rgba(139,92,246,.12);
+  border:1px solid rgba(139,92,246,.38);
+  transition:transform .28s,background .28s,border-color .28s,box-shadow .28s;
+}
+.pro-engine-link:hover{
+  transform:translateY(-2px);
+  background:rgba(139,92,246,.2);
+  border-color:rgba(139,92,246,.72);
+  box-shadow:0 12px 30px -16px rgba(139,92,246,.9);
+}
+.pro-engine-link span:last-child{font-size:16px;color:#22d3ee}
+
 /* ---------------- BRANDING ---------------- */
 .branding{
   margin-top:56px;
@@ -620,6 +642,11 @@ main{position:relative;z-index:1}
         </span>
         <span class="create-arrow">→</span>
       </button>
+
+      <a class="pro-engine-link" href="AVELIA-ENGINE.html">
+        <span>PRO ENGINE</span>
+        <span aria-hidden="true">↗</span>
+      </a>
 
       <!-- BRANDING -->
       <div class="branding">
