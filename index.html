@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: gap: blob: content: https://ssl.gstatic.com https://fonts.googleapis.com https://fonts.gstatic.com 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: content: https:; media-src 'self' data: blob: content: https:;">
+<meta name="format-detection" content="telephone=no">
+<meta name="msapplication-tap-highlight" content="no">
 <title>Avelia Engine — Build Games Without Code</title>
 <meta name="description" content="Avelia Engine — create unlimited games without code. Created by Muhammad Taqi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,12 +13,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   AVELIA ENGINE — INDEX.HTML (READY TO RUN)
+   AVELIA ENGINE — INDEX (APK / CORDOVA READY)
    Created by MUHAMMAD TAQI
    Official Web: avelia.oneapp.dev
    ============================================================ */
 
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 
 :root{
@@ -24,7 +27,6 @@
   --cyan:#22d3ee;
   --pink:#f472b6;
   --gold:#fbbf24;
-  --green:#34d399;
   --txt:#e9edf7;
   --muted:#8a93ab;
   --glass:rgba(255,255,255,.045);
@@ -42,6 +44,7 @@ body{
   line-height:1.6;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
+  padding-bottom:env(safe-area-inset-bottom);
 }
 
 /* ---------------- BACKGROUND ---------------- */
@@ -82,8 +85,8 @@ body{
   position:sticky;top:0;z-index:40;
   display:flex;align-items:center;justify-content:space-between;
   gap:14px;
-  padding:13px clamp(16px,4vw,44px);
-  background:rgba(4,5,10,.65);
+  padding:calc(13px + env(safe-area-inset-top)) clamp(16px,4vw,44px) 13px;
+  background:rgba(4,5,10,.62);
   -webkit-backdrop-filter:blur(20px);
   backdrop-filter:blur(20px);
   border-bottom:1px solid rgba(255,255,255,.06);
@@ -125,8 +128,8 @@ body{
   font-size:12px;
 }
 .chip.perm-chip.granted{
-  border-color:rgba(52,211,153,.45);
-  background:rgba(52,211,153,.14);
+  border-color:rgba(52,211,153,.4);
+  background:rgba(52,211,153,.12);
   color:#d1fae5;
 }
 
@@ -403,7 +406,7 @@ main{position:relative;z-index:1}
 #planOverlay.open{opacity:1;visibility:visible}
 
 .plan-close{
-  position:fixed;top:16px;right:18px;z-index:85;
+  position:fixed;top:calc(16px + env(safe-area-inset-top));right:18px;z-index:85;
   width:42px;height:42px;border-radius:50%;
   display:grid;place-items:center;
   font-size:19px;line-height:1;color:#fff;cursor:pointer;
@@ -417,7 +420,7 @@ main{position:relative;z-index:1}
   min-height:100%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:34px;
-  padding:64px 20px;
+  padding:calc(64px + env(safe-area-inset-top)) 20px calc(64px + env(safe-area-inset-bottom));
 }
 
 .plan-head{text-align:center;max-width:660px}
@@ -534,11 +537,11 @@ main{position:relative;z-index:1}
 .site-footer .sep{opacity:.35;margin:0 9px}
 
 /* ============================================================
-   ENTRY PERMISSION POPUP (VOICE + DOWNLOAD + MEDIA)
+   AVELIA ENGINE — ENTRY PERMISSION POPUP
    ============================================================ */
 .perm-popup-bg{
   position:fixed;inset:0;z-index:120;
-  background:rgba(2,8,23,.84);
+  background:rgba(2,8,23,.82);
   -webkit-backdrop-filter:blur(16px);
   backdrop-filter:blur(16px);
   display:flex;align-items:center;justify-content:center;
@@ -624,15 +627,15 @@ main{position:relative;z-index:1}
 
 /* Toast */
 .toast{
-  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(90px);
+  max-width:92vw;text-align:center;
   padding:12px 22px;border-radius:999px;
-  font-family:'Sora',sans-serif;font-size:12.8px;font-weight:700;color:#04122b;
+  font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:#04122b;
   background:linear-gradient(135deg,#38bdf8,#34d399);
   box-shadow:0 16px 40px -12px rgba(56,189,248,.95);
   opacity:0;pointer-events:none;
   transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;
   z-index:150;
-  max-width:92vw;text-align:center;
 }
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
@@ -721,7 +724,7 @@ main{position:relative;z-index:1}
 
   <div class="header-right">
     <button class="chip perm-chip" id="permBtn" type="button">🔐 Permissions</button>
-    <button class="chip" id="planBtn" hidden>Choose Plan</button>
+    <button class="chip" id="planBtn" type="button" hidden>Choose Plan</button>
     <div class="user-chip" id="userChip" hidden>
       <span class="avatar" id="userAvatar">A</span>
       <span class="uname" id="userName">—</span>
@@ -774,7 +777,7 @@ main{position:relative;z-index:1}
         </p>
 
         <div class="hero-actions">
-          <button class="btn btn-primary" id="heroPlanBtn">Choose Your Plan →</button>
+          <button class="btn btn-primary" id="heroPlanBtn" type="button">Choose Your Plan →</button>
           <button class="btn btn-ghost" id="downloadKitBtn" type="button">⬇️ Download Project Kit</button>
           <a class="btn btn-ghost" href="#features">Explore Features</a>
         </div>
@@ -815,8 +818,8 @@ main{position:relative;z-index:1}
 
         <article class="feature" style="--d:.26s">
           <div class="ico">🧠</div>
-          <h3>Runs in Your Browser</h3>
-          <p>No installs, no setup, no waiting. Avelia Engine works right here, on any device.</p>
+          <h3>Runs on Your Device</h3>
+          <p>No extra setup, no waiting. Avelia Engine works smoothly right here inside the app and browser.</p>
         </article>
       </div>
 
@@ -827,7 +830,7 @@ main{position:relative;z-index:1}
 
 <!-- ================= PLAN OVERLAY ================= -->
 <div id="planOverlay" aria-hidden="true">
-  <button class="plan-close" id="planClose" aria-label="Close">✕</button>
+  <button class="plan-close" id="planClose" type="button" aria-label="Close">✕</button>
 
   <div class="plan-wrap">
 
@@ -848,7 +851,7 @@ main{position:relative;z-index:1}
         <ul class="feats">
           <li><span class="tick">✓</span><span><b>4 Game Engines</b> — design your own games without code</span></li>
           <li><span class="tick">✓</span><span><b>Unlimited games</b> — build as many as you want</span></li>
-          <li><span class="tick">✓</span><span><b>CLI </b> — FOR PUBLISHING GAME.</span></li>
+          <li><span class="tick">✓</span><span><b>CLI</b> — FOR PUBLISHING GAME.</span></li>
           <li><span class="tick">✓</span><span><b>Avelia Game Builder V14</b> — 1210 pre-made games ready</span></li>
           <li><span class="tick">✓</span><span>Add your name + game name &amp; <b>publish</b></span></li>
         </ul>
@@ -868,9 +871,9 @@ main{position:relative;z-index:1}
         <ul class="feats">
           <li><span class="tick">✓</span><span><b>4 Game Engines</b> — full power unlocked</span></li>
           <li><span class="tick">✓</span><span><b>Unlimited games</b> — build as many as you want</span></li>
-          <li><span class="tick">✓</span><span><b>Unlimited Bandwith</b></span></li>
+          <li><span class="tick">✓</span><span><b>Unlimited Bandwidth</b></span></li>
           <li><span class="tick">✓</span><span><b>3 STUDIOS</b> — PANTHER, SHERU BHAI, SAPWA BHAI.</span></li>
-          <li><span class="tick">✓</span><span><b>CLI </b> — FOR PUBLISHING GAME.</span></li>
+          <li><span class="tick">✓</span><span><b>CLI</b> — FOR PUBLISHING GAME.</span></li>
           <li><span class="tick">✓</span><span><b>10+ Game Builders</b> — 14,500+ games ready to publish</span></li>
           <li><span class="tick">✓</span><span><b>3 Studio Builders</b> — build your own game builder &amp; web builder, then publish it</span></li>
           <li><span class="tick">✓</span><span><b>AI Lyramoon</b> — advanced AI assistant inside the engine</span></li>
@@ -897,21 +900,33 @@ main{position:relative;z-index:1}
 
 <div class="toast" id="toast">Permissions Granted!</div>
 
+<!-- Cordova injects cordova.js automatically during APK build -->
+<script src="cordova.js"></script>
 <script>
 (function () {
   'use strict';
 
-  /* ============================================================
-     CONFIG & STORAGE KEYS
-     ============================================================ */
+  /* ---------- CONFIG ---------- */
   var NAME_KEY = 'avelia_user_name_v1';
-  var PERM_GRANTED_KEY = 'avelia_permissions_granted';
-  var VOICE_PERM_KEY   = 'avelia_voice_permission';
-  var DL_PERM_KEY      = 'avelia_download_permission';
+  var isCordovaReady = false;
 
-  /* ============================================================
-     DOM ELEMENTS
-     ============================================================ */
+  /* ---------- SAFE STORAGE ---------- */
+  function safeGet(key, fallback) {
+    try {
+      var val = localStorage.getItem(key);
+      return val !== null ? val : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function safeSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {}
+  }
+
+  /* ---------- HELPERS ---------- */
   function el(id) { return document.getElementById(id); }
 
   var viewName       = el('view-name');
@@ -930,14 +945,13 @@ main{position:relative;z-index:1}
   var downloadKitBtn = el('downloadKitBtn');
   var toast          = el('toast');
 
-  var permPopupBg    = el('permPopupBg');
-  var allowPermBtn   = el('allowPermBtn');
-  var skipPermBtn    = el('skipPermBtn');
-  var permBtn        = el('permBtn');
+  /* Permission Popup Elements */
+  var permPopupBg  = el('permPopupBg');
+  var allowPermBtn = el('allowPermBtn');
+  var skipPermBtn  = el('skipPermBtn');
+  var permBtn      = el('permBtn');
 
-  /* ============================================================
-     TOAST
-     ============================================================ */
+  /* ---------- TOAST ---------- */
   var toastTimer = null;
   function showToast(msg) {
     toast.textContent = msg || 'Done!';
@@ -945,80 +959,90 @@ main{position:relative;z-index:1}
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toast.classList.remove('show');
-    }, 2400);
+    }, 2600);
   }
 
   /* ============================================================
-     NATIVE CORDOVA DOWNLOAD + BROWSER FALLBACK
-     Saves to Download/AVELIA_ENGINE/
+     CORDOVA APK FILE SAVE HELPER (WITH BROWSER FALLBACK)
      ============================================================ */
-  window.AveliaDownload = function (filename, content, mime) {
-    filename = filename || 'avelia-project.txt';
-    mime = mime || 'application/octet-stream';
-
-    function browserFallback() {
-      try {
-        var blob = new Blob([content], { type: mime });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1800);
-        showToast('Download started: ' + filename);
-        return true;
-      } catch (e) {
-        showToast('Download failed — permission allow karein');
-        return false;
+  function saveFileViaCordova(filename, content, mime) {
+    return new Promise(function (resolve) {
+      if (!window.resolveLocalFileSystemURL || !window.cordova || !cordova.file) {
+        resolve(false);
+        return;
       }
-    }
 
-    // Browser mode
-    if (!window.cordova || !window.resolveLocalFileSystemURL || !window.cordova.file) {
-      return browserFallback();
-    }
+      var targetDir = cordova.file.externalDataDirectory || cordova.file.dataDirectory;
+      if (!targetDir) {
+        resolve(false);
+        return;
+      }
 
-    var root = cordova.file.externalRootDirectory || cordova.file.externalDataDirectory;
-    if (!root) {
-      return browserFallback();
-    }
-
-    // Cordova native APK mode
-    window.resolveLocalFileSystemURL(root, function (dirEntry) {
-      dirEntry.getDirectory('Download', { create: true }, function (dlDir) {
-        dlDir.getDirectory('AVELIA_ENGINE', { create: true }, function (appDir) {
-          appDir.getFile(filename, { create: true }, function (fileEntry) {
-            fileEntry.createWriter(function (writer) {
-              writer.onwriteend = function () {
-                var fileURL = fileEntry.toURL();
-                showToast('Saved: Download/AVELIA_ENGINE/' + filename);
+      window.resolveLocalFileSystemURL(targetDir, function (dirEntry) {
+        dirEntry.getFile(filename, { create: true, exclusive: false }, function (fileEntry) {
+          fileEntry.createWriter(function (fileWriter) {
+            fileWriter.onwriteend = function () {
+              showToast('Saved: ' + filename);
+              if (cordova.plugins && cordova.plugins.fileOpener2 && mime) {
                 try {
-                  if (cordova.plugins && cordova.plugins.fileOpener2) {
-                    cordova.plugins.fileOpener2.open(fileURL, mime, {
-                      error: function () {}
-                    });
-                  }
+                  cordova.plugins.fileOpener2.open(fileEntry.nativeURL, mime, {
+                    error: function () {},
+                    success: function () {}
+                  });
                 } catch (e) {}
-              };
-              writer.onerror = function () {
-                showToast('Write failed — storage permission check karein');
-              };
-              writer.write(new Blob([content], { type: mime }));
-            }, function () {
-              showToast('File create failed');
-            });
+              }
+              resolve(true);
+            };
+            fileWriter.onerror = function () {
+              resolve(false);
+            };
+            var blob = new Blob([content], { type: mime || 'application/octet-stream' });
+            fileWriter.write(blob);
+          }, function () {
+            resolve(false);
           });
-        }, function () { browserFallback(); });
-      }, function () { browserFallback(); });
-    }, function () { browserFallback(); });
+        }, function () {
+          resolve(false);
+        });
+      }, function () {
+        resolve(false);
+      });
+    });
+  }
 
-    return true;
+  window.AveliaDownload = function (filename, content, mime) {
+    var safeName = filename || 'avelia-project.txt';
+    var safeMime = mime || 'application/octet-stream';
+
+    if (isCordovaReady || (window.cordova && window.cordova.file)) {
+      saveFileViaCordova(safeName, content, safeMime).then(function (ok) {
+        if (!ok) {
+          showToast('Save failed — storage permission check karein');
+        }
+      });
+      return true;
+    }
+
+    try {
+      var blob = new Blob([content], { type: safeMime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1800);
+      showToast('Download started: ' + safeName);
+      return true;
+    } catch (err) {
+      showToast('Download failed — permission allow karein');
+      return false;
+    }
   };
 
   /* ============================================================
-     PERMISSIONS FLOW (VOICE + DOWNLOAD + CAMERA/MEDIA)
+     PERMISSIONS LOGIC (CORDOVA APK + BROWSER)
      ============================================================ */
   function markPermButton(granted) {
     if (!permBtn) return;
@@ -1041,7 +1065,6 @@ main{position:relative;z-index:1}
     permPopupBg.setAttribute('aria-hidden', 'true');
   }
 
-  /* Cordova Android permissions */
   function requestCordovaPermissions() {
     return new Promise(function (resolve) {
       if (!window.cordova || !cordova.plugins || !cordova.plugins.permissions) {
@@ -1054,23 +1077,33 @@ main{position:relative;z-index:1}
         perms.RECORD_AUDIO,
         perms.MODIFY_AUDIO_SETTINGS,
         perms.CAMERA,
+        perms.READ_MEDIA_AUDIO,
+        perms.READ_MEDIA_IMAGES,
+        perms.READ_MEDIA_VIDEO,
+        perms.POST_NOTIFICATIONS,
         perms.READ_EXTERNAL_STORAGE,
         perms.WRITE_EXTERNAL_STORAGE
       ].filter(Boolean);
 
-      if (perms.READ_MEDIA_AUDIO) list.push(perms.READ_MEDIA_AUDIO);
-      if (perms.READ_MEDIA_IMAGES) list.push(perms.READ_MEDIA_IMAGES);
-      if (perms.READ_MEDIA_VIDEO) list.push(perms.READ_MEDIA_VIDEO);
+      if (!list.length) {
+        resolve(false);
+        return;
+      }
 
-      perms.requestPermissions(list, function (status) {
-        resolve(!!(status && status.hasPermission));
+      perms.requestPermissions(list, function () {
+        // Android 13+ denies legacy storage flags even when media/mic/camera succeed,
+        // so treat completed callback as handled and verify core RECORD_AUDIO/CAMERA.
+        perms.checkPermission(perms.RECORD_AUDIO, function (micStatus) {
+          resolve(!!(micStatus && micStatus.hasPermission));
+        }, function () {
+          resolve(true);
+        });
       }, function () {
         resolve(false);
       });
     });
   }
 
-  /* Browser Microphone permission */
   function requestVoicePermission() {
     return new Promise(function (resolve) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1088,23 +1121,11 @@ main{position:relative;z-index:1}
     });
   }
 
-  /* Check Downloads / Blob support */
   function verifyDownloadSupport() {
-    return new Promise(function (resolve) {
-      try {
-        var blob = new Blob(['Avelia Engine permission check'], { type: 'text/plain' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'avelia-permission-test.txt';
-        document.body.appendChild(a);
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        resolve(true);
-      } catch (e) {
-        resolve(false);
-      }
-    });
+    return Promise.resolve(
+      !!(window.cordova && window.cordova.file) ||
+      (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && !!URL.createObjectURL)
+    );
   }
 
   function runPermissionFlow() {
@@ -1117,24 +1138,22 @@ main{position:relative;z-index:1}
       verifyDownloadSupport()
     ]).then(function (results) {
       var cordovaOk  = results[0];
-      var voiceOk    = results[1];
+      var voiceOk    = results[1] || cordovaOk;
       var downloadOk = results[2];
 
-      try {
-        localStorage.setItem(PERM_GRANTED_KEY, 'true');
-        localStorage.setItem(VOICE_PERM_KEY, voiceOk ? 'true' : 'false');
-        localStorage.setItem(DL_PERM_KEY, downloadOk ? 'true' : 'false');
-      } catch (e) {}
+      safeSet('avelia_permissions_granted', 'true');
+      safeSet('avelia_voice_permission', voiceOk ? 'true' : 'false');
+      safeSet('avelia_download_permission', downloadOk ? 'true' : 'false');
 
       closePermPopup();
       markPermButton(true);
 
       var parts = [];
-      parts.push(cordovaOk ? 'APK: ✅' : 'Browser Mode');
+      parts.push(isCordovaReady ? 'APK Mode' : 'Browser Mode');
       parts.push(voiceOk ? 'Voice: ✅' : 'Voice: ⚠️');
       parts.push(downloadOk ? 'Download: ✅' : 'Download: ⚠️');
 
-      showToast('AVELIA ENGINE Ready — ' + parts.join(' | '));
+      showToast('AVELIA Ready — ' + parts.join(' | '));
 
       allowPermBtn.disabled = false;
       allowPermBtn.textContent = 'ALLOW ALL PERMISSIONS';
@@ -1144,38 +1163,49 @@ main{position:relative;z-index:1}
   allowPermBtn.addEventListener('click', runPermissionFlow);
 
   skipPermBtn.addEventListener('click', function () {
+    safeSet('avelia_permissions_skipped', 'true');
     closePermPopup();
     showToast('Permissions skipped — Voice/Download may not work.');
   });
 
-  permBtn.addEventListener('click', function () {
-    openPermPopup();
-  });
+  permBtn.addEventListener('click', openPermPopup);
 
-  /* Check if already granted */
-  try {
-    if (localStorage.getItem(PERM_GRANTED_KEY) === 'true') {
-      markPermButton(true);
+  /* Only auto-show permission popup if user hasn't granted or skipped before */
+  var alreadyGranted = safeGet('avelia_permissions_granted', '') === 'true';
+  var alreadySkipped = safeGet('avelia_permissions_skipped', '') === 'true';
+
+  if (alreadyGranted) {
+    markPermButton(true);
+  } else if (!alreadySkipped) {
+    setTimeout(openPermPopup, 400);
+  }
+
+  /* ---------- CORDOVA LIFECYCLE ---------- */
+  document.addEventListener('deviceready', function () {
+    isCordovaReady = true;
+  }, false);
+
+  /* Android Hardware Back Button */
+  document.addEventListener('backbutton', function (e) {
+    if (permPopupBg.classList.contains('show')) {
+      e.preventDefault();
+      closePermPopup();
+    } else if (overlay.classList.contains('open')) {
+      e.preventDefault();
+      closePlan();
+    } else if (navigator.app && navigator.app.exitApp) {
+      navigator.app.exitApp();
     }
-  } catch (e) {}
+  }, false);
 
-  /* Auto-open permission popup shortly after entry */
-  setTimeout(function () {
-    openPermPopup();
-  }, 350);
-
-  /* ============================================================
-     VIEW SWITCHING
-     ============================================================ */
+  /* ---------- VIEW SWITCHING ---------- */
   function showView(target) {
     [viewName, viewHome].forEach(function (v) { v.classList.remove('active'); });
     target.classList.add('active');
     window.scrollTo(0, 0);
   }
 
-  /* ============================================================
-     PLAN OVERLAY
-     ============================================================ */
+  /* ---------- PLAN OVERLAY ---------- */
   function openPlan() {
     overlay.classList.add('open');
     overlay.setAttribute('aria-hidden', 'false');
@@ -1188,9 +1218,7 @@ main{position:relative;z-index:1}
     document.body.style.overflow = '';
   }
 
-  /* ============================================================
-     USER PROFILE
-     ============================================================ */
+  /* ---------- USER ---------- */
   function applyUser(name) {
     userName.textContent   = name;
     userAvatar.textContent = name.charAt(0).toUpperCase();
@@ -1203,13 +1231,11 @@ main{position:relative;z-index:1}
     applyUser(name);
     showView(viewHome);
     if (autoOpenPlan) {
-      setTimeout(openPlan, 750);
+      setTimeout(openPlan, 700);
     }
   }
 
-  /* ============================================================
-     NAME FORM
-     ============================================================ */
+  /* ---------- NAME FORM ---------- */
   nameForm.addEventListener('submit', function (e) {
     e.preventDefault();
 
@@ -1224,27 +1250,23 @@ main{position:relative;z-index:1}
       return;
     }
 
-    try { localStorage.setItem(NAME_KEY, value); } catch (err) {}
-
+    safeSet(NAME_KEY, value);
     enterHome(value, true);
   });
 
-  /* ============================================================
-     DOWNLOAD PROJECT KIT BUTTON
-     ============================================================ */
+  /* ---------- DOWNLOAD PROJECT KIT BUTTON ---------- */
   downloadKitBtn.addEventListener('click', function () {
-    var user = 'Creator';
-    try { user = localStorage.getItem(NAME_KEY) || 'Creator'; } catch (e) {}
+    var user = safeGet(NAME_KEY, 'Creator');
 
     var kit = {
       engine: 'AVELIA ENGINE',
       creator: 'MUHAMMAD TAQI',
       officialWeb: 'avelia.oneapp.dev',
       user: user,
+      platform: isCordovaReady ? 'android-apk' : 'web',
       permissions: {
-        granted: localStorage.getItem(PERM_GRANTED_KEY) || 'unknown',
-        voice: localStorage.getItem(VOICE_PERM_KEY) || 'unknown',
-        download: localStorage.getItem(DL_PERM_KEY) || 'unknown'
+        voice: safeGet('avelia_voice_permission', 'unknown'),
+        download: safeGet('avelia_download_permission', 'unknown')
       },
       buildWorkflow: 'build.yml (AVELIA_ENGINE)',
       exportedAt: new Date().toISOString()
@@ -1257,9 +1279,7 @@ main{position:relative;z-index:1}
     );
   });
 
-  /* ============================================================
-     EVENTS
-     ============================================================ */
+  /* ---------- EVENTS ---------- */
   planBtn.addEventListener('click', openPlan);
   heroPlanBtn.addEventListener('click', openPlan);
   planClose.addEventListener('click', closePlan);
@@ -1275,22 +1295,14 @@ main{position:relative;z-index:1}
     }
   });
 
-  /* ============================================================
-     BOOT
-     ============================================================ */
-  var savedName = null;
-  try { savedName = localStorage.getItem(NAME_KEY); } catch (err) {}
+  /* ---------- BOOT ---------- */
+  var savedName = safeGet(NAME_KEY, '');
 
   if (savedName && savedName.trim().length >= 2) {
-    enterHome(savedName.trim(), true);
+    enterHome(savedName.trim(), false);
   } else {
     showView(viewName);
-    setTimeout(function () {
-      // Only focus name input if popup is not showing
-      if (!permPopupBg.classList.contains('show')) {
-        nameInput.focus();
-      }
-    }, 700);
+    setTimeout(function () { nameInput.focus(); }, 520);
   }
 
   /* ============================================================
@@ -1304,7 +1316,7 @@ main{position:relative;z-index:1}
     W = canvas.width  = window.innerWidth;
     H = canvas.height = window.innerHeight;
 
-    var count = Math.max(28, Math.min(78, Math.floor(window.innerWidth / 22)));
+    var count = Math.max(24, Math.min(64, Math.floor(window.innerWidth / 24)));
     parts = [];
 
     for (var i = 0; i < count; i++) {
@@ -1337,8 +1349,8 @@ main{position:relative;z-index:1}
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fillStyle = 'hsla(' + p.hue + ', 92%, 74%, ' + p.a + ')';
-      ctx.shadowBlur = 12;
-      ctx.shadowColor = 'hsla(' + p.hue + ', 95%, 66%, .9)';
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = 'hsla(' + p.hue + ', 95%, 66%, .85)';
       ctx.fill();
     }
 
