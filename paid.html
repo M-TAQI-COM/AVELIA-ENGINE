@@ -11,7 +11,7 @@
 <style>
 /* ============================================================
    AVELIA ENGINE — PAID.HTML ($1 EDITION)
-   TOKEN STRICTLY OFFICIAL • NO SELF-GENERATION
+   UNIQUE RANDOM KEY • 3-MONTH TOKEN EXPIRY • NO SELF-GENERATION
    CREATED BY MUHAMMAD TAQI • avelia.oneapp.dev
    ============================================================ */
 
@@ -241,8 +241,8 @@ main{position:relative;z-index:1}
   outline:none;
   transition:border-color .28s,box-shadow .28s,background .28s;
 }
-#tokenInput{font-family:var(--mono);letter-spacing:.08em}
-#nameInput::placeholder,#tokenInput::placeholder{color:#5e6679;letter-spacing:normal}
+#tokenInput{font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase}
+#nameInput::placeholder,#tokenInput::placeholder{color:#5e6679;letter-spacing:normal;text-transform:none}
 #nameInput:focus,#tokenInput:focus{
   border-color:rgba(251,191,36,.75);
   background:rgba(251,191,36,.07);
@@ -345,6 +345,19 @@ main{position:relative;z-index:1}
   max-width:62ch;line-height:1.72;
 }
 .hero p.lead b{color:#fcd34d;font-weight:600}
+
+/* Plan / expiry chip */
+.plan-chip{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:9px 18px;border-radius:999px;
+  font-size:12.6px;font-weight:600;color:#a7f3d0;
+  background:rgba(52,211,153,.1);
+  border:1px solid rgba(52,211,153,.32);
+  font-family:'Sora',sans-serif;
+}
+.plan-chip b{color:#fde68a;font-weight:700}
+.plan-chip.warn{color:#fde68a;background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.35)}
+.plan-chip.danger{color:#fb7185;background:rgba(251,113,133,.1);border-color:rgba(251,113,133,.35)}
 
 /* Big Create CTA */
 .create-big{
@@ -610,13 +623,13 @@ main{position:relative;z-index:1}
 
         <!-- 14-char secret key -->
         <div class="secret-box">
-          <div class="secret-label">Your 14-Character Private Key (Positive / Negative)</div>
+          <div class="secret-label">Your 14-Character Private Key (Random • Unique • Negative)</div>
           <div class="secret-key">
-            <span id="secretKeyText">76896548381-1</span>
+            <span id="secretKeyText">000000000000-0</span>
             <button type="button" class="mini-btn" id="copyKeyBtn">Copy</button>
           </div>
           <div style="font-size:11.5px;color:#8a93ab;font-family:var(--mono)">
-            🔒 Encoded pattern — do NOT share, otherwise it will leak.
+            🔒 Every creator gets a different key. Do NOT share — otherwise it will leak.
           </div>
         </div>
 
@@ -629,6 +642,8 @@ main{position:relative;z-index:1}
             To buy / receive your official Paid Token, contact here:
             <a href="https://mustjab-king-lyra.hf.space/" target="_blank" rel="noopener">mustjab-king-lyra.hf.space ↗</a>
             <br>Then paste the official token below.
+            <br><br>
+            ⏳ <b>Token Validity: 3 Months</b> — after 3 months the token expires automatically and you must unlock again.
           </div>
 
           <form id="tokenForm" class="field-group" autocomplete="off">
@@ -637,7 +652,7 @@ main{position:relative;z-index:1}
           </form>
         </div>
 
-        <p class="hint" id="tokenHint">Token verification is strictly protected.</p>
+        <p class="hint" id="tokenHint">Token verification is strictly protected • 3-Month Expiry Active.</p>
       </div>
     </div>
   </section>
@@ -656,6 +671,14 @@ main{position:relative;z-index:1}
           Welcome, <b id="homeGreet">Creator</b>. Everything is unlocked — 4 Game Engines,
           10+ Game Builders (14,500+ games), 3 Studio Builders, Lyramoon AI and CLI.
         </p>
+
+        <div class="plan-chip" id="planChip" hidden>
+          <span>🔓 Official Token Active</span>
+          <span>•</span>
+          <span>Expires <b id="planExpiry">—</b></span>
+          <span>•</span>
+          <span><b id="planDays">0</b> days left</span>
+        </div>
 
         <button class="create-big" id="openMenuBtn" type="button">
           <strong>CREATE YOUR OWN GAME &amp; SOFTWARE</strong>
@@ -771,28 +794,48 @@ main{position:relative;z-index:1}
   /* ============================================================
      STORAGE KEYS
      ============================================================ */
-  var K_NAME  = 'avelia_paid_name_v2';
-  var K_KEY   = 'avelia_paid_secret_key_v2';
-  var K_TOKEN = 'avelia_paid_token_v2';
+  var K_NAME   = 'avelia_paid_name_v2';
+  var K_KEY    = 'avelia_paid_secret_key_v2';
+  var K_TOKEN  = 'avelia_paid_token_v2';
+  var K_USED   = 'avelia_paid_used_keys_v3';
 
   /* ============================================================
-     OBFUSCATED TOKEN VALIDATION (NO GENERATOR HERE)
+     TIME CONFIG — TOKEN LIFE = 3 MONTHS (90 DAYS)
+     ============================================================ */
+  var EPOCH   = Date.UTC(2020, 0, 1);
+  var DAY_MS  = 86400000;
+  var TOKEN_LIFE_DAYS = 90;
+
+  function _todayDayNum() {
+    return Math.floor((Date.now() - EPOCH) / DAY_MS);
+  }
+  function _dayToDate(dayNum) {
+    return new Date(EPOCH + dayNum * DAY_MS);
+  }
+  function _fmtDate(dayNum) {
+    return _dayToDate(dayNum).toLocaleDateString('en-GB', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    });
+  }
+
+  /* ============================================================
+     OBFUSCATED TOKEN MAPPING (MUST MATCH TAQI.HTML EXACTLY)
      0=M/T/Z | 1=A/O/P | 2=B/L/N | 3=C/G/J | 4=D/I/F
      5=#/~/` | 6=E | 7=&/@/* | 8=H/'/" | 9=K///?
      Pattern: 1 + R + 2 + R + 3 + R + 0 + R
      Hidden Checksum: (r1*3 + r2*5 + r3*7 + r4) % 10 === 0
      ============================================================ */
   var _E = [
-    ['\u004d','\u0054','\u005a'],
-    ['\u0041','\u004f','\u0050'],
-    ['\u0042','\u004c','\u004e'],
-    ['\u0043','\u0047','\u004a'],
-    ['\u0044','\u0049','\u0046'],
-    ['\u0023','\u007e','\u0060'],
-    ['\u0045'],
-    ['\u0026','\u0040','\u002a'],
-    ['\u0048','\u0027','\u0022'],
-    ['\u004b','\u002f','\u003f']
+    ['\u004d','\u0054','\u005a'],   /* 0 -> M T Z */
+    ['\u0041','\u004f','\u0050'],   /* 1 -> A O P */
+    ['\u0042','\u004c','\u004e'],   /* 2 -> B L N */
+    ['\u0043','\u0047','\u004a'],   /* 3 -> C G J */
+    ['\u0044','\u0049','\u0046'],   /* 4 -> D I F */
+    ['\u0023','\u007e','\u0060'],   /* 5 -> # ~ ` */
+    ['\u0045'],                     /* 6 -> E     */
+    ['\u0026','\u0040','\u002a'],   /* 7 -> & @ * */
+    ['\u0048','\u0027','\u0022'],   /* 8 -> H ' " */
+    ['\u004b','\u002f','\u003f']    /* 9 -> K / ? */
   ];
 
   var _R = {};
@@ -802,41 +845,106 @@ main{position:relative;z-index:1}
     }
   }
 
+  /* ------------------------------------------------------------
+     DECODE TOKEN -> { r1, r2, r3, r4, n }
+     n = issueDay (mod 1000)
+     ------------------------------------------------------------ */
   function _decodeOfficialToken(rawToken) {
-    var s = String(rawToken || '').trim();
+    var s = String(rawToken || '').trim().toUpperCase();
     if (s.length !== 8) return null;
 
     var digits = [];
     for (var i = 0; i < 8; i++) {
       var ch = s.charAt(i);
-      if (/[a-z]/.test(ch)) ch = ch.toUpperCase();
       if (!Object.prototype.hasOwnProperty.call(_R, ch)) return null;
       digits.push(_R[ch]);
     }
 
-    // Fixed slots: 1 _ 2 _ 3 _ 0 _
+    /* Fixed slots: 1 _ 2 _ 3 _ 0 _ */
     if (digits[0] !== 1 || digits[2] !== 2 || digits[4] !== 3 || digits[6] !== 0) {
       return null;
     }
 
-    // Hidden checksum (only owner's generator satisfies this)
     var r1 = digits[1], r2 = digits[3], r3 = digits[5], r4 = digits[7];
+
+    /* Hidden checksum (only owner's generator satisfies this) */
     if (((r1 * 3 + r2 * 5 + r3 * 7 + r4) % 10) !== 0) {
       return null;
     }
 
-    return digits;
+    return { r1: r1, r2: r2, r3: r3, r4: r4, n: r1 * 100 + r2 * 10 + r3 };
   }
 
-  /* 14-char positive/negative key like 76896548381-1 */
-  function generateSecretKey() {
-    var digits = '';
-    for (var i = 0; i < 12; i++) {
-      digits += Math.floor(Math.random() * 10);
+  /* ------------------------------------------------------------
+     VERIFY TOKEN + 3-MONTH EXPIRY
+     Token stores: issueDay mod 1000 (in r1 r2 r3)
+     Expiry = issueDay + 90 days
+     ------------------------------------------------------------ */
+  function _verifyOfficialToken(rawToken) {
+    var dec = _decodeOfficialToken(rawToken);
+    if (!dec) return { ok: false, reason: 'invalid' };
+
+    var today = _todayDayNum();
+
+    /* issueDay = largest day <= today whose day-number mod 1000 === dec.n */
+    var diff = (((today - dec.n) % 1000) + 1000) % 1000;
+    var issueDay  = today - diff;
+    var expiryDay = issueDay + TOKEN_LIFE_DAYS;
+
+    if (today > expiryDay) {
+      return {
+        ok: false,
+        reason: 'expired',
+        issueDay: issueDay,
+        expiryDay: expiryDay
+      };
     }
-    var sign = Math.random() < 0.5 ? '-' : '+';
-    var last = Math.floor(Math.random() * 10);
-    return digits + sign + last;
+
+    return {
+      ok: true,
+      issueDay: issueDay,
+      expiryDay: expiryDay,
+      daysLeft: expiryDay - today
+    };
+  }
+
+  /* ============================================================
+     RANDOM UNIQUE SECRET KEY (14 chars • all digits 0-9 • one "-")
+     Format: XXXX XXXXXXXX - X   (date part + 8 random + "-" + 1 random)
+     Every single user gets a DIFFERENT key.
+     ============================================================ */
+  function _randDigit() {
+    if (window.crypto && window.crypto.getRandomValues) {
+      var buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      return buf[0] % 10;
+    }
+    return Math.floor(Math.random() * 10);
+  }
+
+  function _usedKeys() {
+    try { return JSON.parse(localStorage.getItem(K_USED) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+
+  function generateSecretKey() {
+    var today = _todayDayNum();
+    var datePart = String(((today % 10000) + 10000) % 10000);
+    while (datePart.length < 4) datePart = '0' + datePart;
+
+    var used = _usedKeys();
+    var key = '', guard = 0;
+
+    do {
+      var mid = '';
+      for (var i = 0; i < 8; i++) mid += _randDigit();
+      key = datePart + mid + '-' + _randDigit();
+      guard++;
+    } while (used[key] && guard < 200);
+
+    used[key] = 1;
+    try { localStorage.setItem(K_USED, JSON.stringify(used)); } catch (e) {}
+    return key;
   }
 
   /* ============================================================
@@ -905,6 +1013,9 @@ main{position:relative;z-index:1}
   var buildersGrid   = el('buildersGrid');
   var studiosGrid    = el('studiosGrid');
   var toast          = el('toast');
+  var planChip       = el('planChip');
+  var planExpiry     = el('planExpiry');
+  var planDays       = el('planDays');
 
   /* ============================================================
      VIEW SWITCH
@@ -955,6 +1066,20 @@ main{position:relative;z-index:1}
     userChip.hidden        = false;
     welcomeBackTxt.textContent = 'Welcome, ' + name + '. Keep your secret key private — nobody can decode it.';
     secretKeyText.textContent = secretKey;
+  }
+
+  /* ============================================================
+     APPLY PLAN / EXPIRY CHIP
+     ============================================================ */
+  function applyPlan(check) {
+    if (!check || !check.ok) { planChip.hidden = true; return; }
+    planChip.hidden = false;
+    planExpiry.textContent = _fmtDate(check.expiryDay);
+    planDays.textContent   = check.daysLeft;
+
+    planChip.classList.remove('warn', 'danger');
+    if (check.daysLeft <= 7)       planChip.classList.add('danger');
+    else if (check.daysLeft <= 21) planChip.classList.add('warn');
   }
 
   /* ============================================================
@@ -1017,10 +1142,11 @@ main{position:relative;z-index:1}
 
   /* ============================================================
      OFFICIAL TOKEN VERIFICATION ONLY (NO SELF-GEN)
+     + 3-MONTH EXPIRY CHECK
      ============================================================ */
   tokenForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    var tokenVal = tokenInput.value.trim();
+    var tokenVal = tokenInput.value.trim().toUpperCase();
 
     if (!tokenVal) {
       tokenInput.classList.add('shake');
@@ -1031,15 +1157,26 @@ main{position:relative;z-index:1}
       return;
     }
 
-    var decoded = _decodeOfficialToken(tokenVal);
+    var check = _verifyOfficialToken(tokenVal);
 
-    if (!decoded) {
+    if (!check.ok) {
       tokenInput.classList.add('shake');
-      tokenHint.textContent = '❌ INVALID TOKEN! Self-generated or wrong token rejected. Buy official token from mustjab-king-lyra.hf.space';
-      tokenHint.className = 'hint err';
       setTimeout(function () { tokenInput.classList.remove('shake'); }, 480);
+
+      if (check.reason === 'expired') {
+        tokenHint.textContent =
+          '⏰ TOKEN EXPIRED! This token completed its 3-month limit on ' +
+          _fmtDate(check.expiryDay) + '. Get a fresh official token to unlock again.';
+        tokenHint.className = 'hint warn';
+        showToast('Token Expired!');
+      } else {
+        tokenHint.textContent =
+          '❌ INVALID TOKEN! Self-generated or wrong token rejected. Buy official token from mustjab-king-lyra.hf.space';
+        tokenHint.className = 'hint err';
+        showToast('Invalid Token!');
+      }
+
       tokenInput.focus();
-      showToast('Invalid Token!');
       return;
     }
 
@@ -1049,9 +1186,11 @@ main{position:relative;z-index:1}
       localStorage.setItem('avelia_paid', 'true');
     } catch (err) {}
 
-    tokenHint.textContent = '✅ Official Token verified! Welcome to Paid Edition.';
+    tokenHint.textContent = '✅ Official Token verified! Valid till ' + _fmtDate(check.expiryDay) +
+      ' (' + check.daysLeft + ' days left).';
     tokenHint.className = 'hint';
     showToast('Official Token Verified!');
+    applyPlan(check);
     showView('home');
   });
 
@@ -1089,7 +1228,7 @@ main{position:relative;z-index:1}
   });
 
   /* ============================================================
-     BOOT (FULL WORKING)
+     BOOT (FULL WORKING) + 3-MONTH EXPIRY ENFORCEMENT
      ============================================================ */
   var savedName  = null;
   var savedKey   = null;
@@ -1108,17 +1247,57 @@ main{position:relative;z-index:1}
     }
     applyProfile(savedName.trim(), savedKey);
 
-    // Only enter Home if saved token still passes strict check
-    if (savedToken && _decodeOfficialToken(savedToken)) {
-      showView('home');
+    if (savedToken) {
+      var bootCheck = _verifyOfficialToken(savedToken);
+
+      if (bootCheck.ok) {
+        applyPlan(bootCheck);
+        showView('home');
+      } else {
+        try { localStorage.removeItem(K_TOKEN); } catch (e) {}
+
+        if (bootCheck.reason === 'expired') {
+          tokenHint.textContent =
+            '⏰ Your official token expired on ' + _fmtDate(bootCheck.expiryDay) +
+            ' (3-month limit completed). Please get a fresh official token to unlock again.';
+          tokenHint.className = 'hint warn';
+        }
+        showView('token');
+      }
     } else {
-      try { localStorage.removeItem(K_TOKEN); } catch (e) {}
       showView('token');
     }
   } else {
     showView('name');
     setTimeout(function () { nameInput.focus(); }, 450);
   }
+
+  /* ============================================================
+     LIVE EXPIRY WATCHER (auto-lock every 60s)
+     ============================================================ */
+  setInterval(function () {
+    if (!views.home.classList.contains('active')) return;
+
+    var t = null;
+    try { t = localStorage.getItem(K_TOKEN); } catch (e) {}
+    if (!t) return;
+
+    var c = _verifyOfficialToken(t);
+    if (c.ok) {
+      applyPlan(c);
+      return;
+    }
+
+    try { localStorage.removeItem(K_TOKEN); } catch (e) {}
+
+    tokenHint.textContent =
+      '⏰ Token expired while you were using the engine. Please unlock again with a fresh official token.';
+    tokenHint.className = 'hint warn';
+
+    planChip.hidden = true;
+    showToast('Token Expired — Please Re-Unlock');
+    showView('token');
+  }, 60000);
 
   /* ============================================================
      PARTICLE FIELD
