@@ -1,124 +1,71 @@
-name: Build Clean APK with Icon & Media Permissions
+name: Download Artifact ZIP & Publish APK Release
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
     inputs:
-      app_name:
-        description: "App Name (default: AVELIA_ENGINE)"
-        required: false
-        default: "AVELIA_ENGINE"
+      artifact_id:
+        description: "GitHub Artifact ID"
+        required: true
+        default: "17970237948"
+      release_tag:
+        description: "Release Tag"
+        required: true
+        default: "avelia-engine-v1"
+      release_name:
+        description: "GitHub Release Name"
+        required: true
+        default: "AVELIA ENGINE"
 
-env:
-  APP_NAME: ${{ github.event.inputs.app_name || 'AVELIA_ENGINE' }}
+permissions:
+  actions: read
+  contents: write
 
 jobs:
-  build:
+  release-apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Java JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install Cordova & Build APK
+      - name: Download & Extract APK from Artifact ZIP
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ARTIFACT_ID: ${{ github.event.inputs.artifact_id || '18119835011' }}
         run: |
           set -e
-          npm install -g cordova
+          mkdir -p extracted
 
-          # Safe app name & package id
-          SAFE_NAME="$(echo "${{ env.APP_NAME }}" | tr -cd 'A-Za-z0-9 _-')"
-          SAFE_NAME="${SAFE_NAME:-AVELIA_ENGINE}"
-          PKG_SUFFIX="$(echo "$SAFE_NAME" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
-          PKG_SUFFIX="${PKG_SUFFIX:-aveliaengine}"
+          echo "Downloading artifact $ARTIFACT_ID from $REPO..."
+          curl -fSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$REPO/actions/artifacts/$ARTIFACT_ID/zip" \
+            -o artifact.zip
 
-          echo "Building APP_NAME=$SAFE_NAME PKG=com.avelia.$PKG_SUFFIX"
+          unzip -o artifact.zip -d extracted
 
-          # 1. Create Cordova project
-          cordova create app "com.avelia.$PKG_SUFFIX" "$SAFE_NAME"
-
-          # 2. Copy ALL HTML, CSS, JS and media files to www folder
-          rm -rf app/www/*
-          rsync -av --exclude='app' --exclude='.git' --exclude='.github' ./ app/www/
-
-          # 3. Add Custom Icon to Config if icon.png exists
-          if [ -f "icon.png" ]; then
-            cp icon.png app/www/icon.png
-            sed -i '/<\/widget>/i \    <icon src="www/icon.png" />' app/config.xml
+          APK_FILE="$(find extracted -type f -name '*.apk' | head -n 1)"
+          if [ -z "$APK_FILE" ]; then
+            echo "ERROR: ZIP ke andar koi .apk file nahi mili!"
+            ls -laR extracted
+            exit 1
           fi
 
-          cd app
+          echo "Found APK: $APK_FILE"
+          cp "$APK_FILE" "AVELIA-ENGINE.apk"
+          ls -lh "AVELIA-ENGINE.apk"
 
-          # 4. Add Android Platform
-          cordova platform add android
-
-          # 5. Add Required Cordova Plugins
-          cordova plugin add cordova-plugin-media
-          cordova plugin add cordova-plugin-media-capture
-          cordova plugin add cordova-plugin-camera
-          cordova plugin add cordova-plugin-android-permissions
-          cordova plugin add cordova-plugin-file
-          cordova plugin add cordova-plugin-file-transfer
-          cordova plugin add cordova-plugin-file-opener2
-
-          # 6. Inject required permissions into AndroidManifest.xml
-          MANIFEST="platforms/android/app/src/main/AndroidManifest.xml"
-
-          python3 - "$MANIFEST" <<'PYEOF'
-          import sys, re
-
-          path = sys.argv[1]
-          with open(path, 'r', encoding='utf-8') as f:
-              xml = f.read()
-
-          permissions = [
-              'android.permission.INTERNET',
-              'android.permission.RECORD_AUDIO',
-              'android.permission.MODIFY_AUDIO_SETTINGS',
-              'android.permission.CAMERA',
-              'android.permission.READ_EXTERNAL_STORAGE',
-              'android.permission.WRITE_EXTERNAL_STORAGE',
-              'android.permission.READ_MEDIA_AUDIO',
-              'android.permission.READ_MEDIA_IMAGES',
-              'android.permission.READ_MEDIA_VIDEO',
-              'android.permission.POST_NOTIFICATIONS',
-          ]
-
-          # Remove existing duplicate uses-permission tags
-          for p in permissions:
-              xml = re.sub(r'<uses-permission[^>]*android:name="' + re.escape(p) + r'"[^>]*/>', '', xml)
-
-          block = '\n'.join(f'    <uses-permission android:name="{p}" />' for p in permissions) + '\n'
-
-          if re.search(r'<manifest[^>]*>', xml):
-              xml = re.sub(r'(<manifest[^>]*>)', r'\1\n' + block, xml, count=1)
-          else:
-              print('WARNING: <manifest> not found')
-
-          with open(path, 'w', encoding='utf-8') as f:
-              f.write(xml)
-
-          print('Permissions injected successfully:')
-          for p in permissions:
-              print(' -', p)
-          PYEOF
-
-          # 7. Build APK
-          cordova build android --debug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Upload APK to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: AVELIA_ENGINE-APP-APK
-          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: ${{ github.event.inputs.release_tag || 'avelia-engine-v1' }}
+          name: ${{ github.event.inputs.release_name || 'AVELIA ENGINE' }}
+          body: "Official Android APK release for **AVELIA ENGINE**."
+          files: AVELIA-ENGINE.apk
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
